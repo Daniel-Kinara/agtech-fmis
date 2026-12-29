@@ -30,7 +30,9 @@ SMS signup requires a phone number in international format. Kenyan local numbers
 
 Supabase Auth stores credentials and verification state in `auth.users`. The migration creates an app profile row on signup, adds account ownership to farm tables, and enables row-level security. New farm rows are assigned to the signed-in user automatically. Existing farm rows keep a null owner until you assign them to the correct account; they remain hidden by RLS until that ownership is backfilled.
 
-The browser and server use cookie-backed Supabase clients. Next.js `proxy.ts` refreshes the session and gates `/dashboard` routes. The database policies remain responsible for protecting each account's records.
+The browser and server use cookie-backed Supabase clients. Next.js `proxy.ts` verifies claims and refreshes the session before dashboard routes. **Log out** ends only the current browser session. **Sign out other sessions** revokes the user's other refresh tokens while leaving the current session active. Other devices can keep using their current access token until it expires, then they cannot refresh. Supabase manages token refresh and revocation, and farm data in the active UI is cleared when the browser receives a signed-out event. The database policies remain responsible for protecting each account's records.
+
+Session lifetime is configured in the Supabase dashboard under **Authentication → Sessions**. Choose the JWT expiration, time-boxed session lifetime, inactivity timeout, and single-session policy that suit your farm users. Time-boxed, inactivity, and single-session controls depend on the Supabase plan. See the [Supabase session guide](https://supabase.com/docs/guides/auth/sessions) for the current behavior and plan details.
 
 ## Market price source
 

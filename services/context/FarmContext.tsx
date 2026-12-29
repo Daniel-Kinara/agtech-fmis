@@ -76,6 +76,16 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
     void syncFarm()
   }, [syncFarm])
 
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setFarmData({ livestock: [], fields: [], loading: false, error: null })
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
   return (
     <FarmContext.Provider value={{ ...farmData, refresh: syncFarm }}>
       {children}

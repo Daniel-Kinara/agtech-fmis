@@ -74,5 +74,5 @@ function safeDashboardUrl(value: string | null, origin: string) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/", "/dashboard/:path*", "/login", "/signup"],
 }

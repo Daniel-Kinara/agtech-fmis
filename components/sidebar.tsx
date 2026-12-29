@@ -15,6 +15,7 @@ import {
   LineChart,
   LogOut,
   Map,
+  MonitorOff,
   Store,
   Wallet,
   Wheat,
@@ -73,17 +74,39 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
+  const [sessionFeedback, setSessionFeedback] = useState<string | null>(null)
+  const [sessionFeedbackIsError, setSessionFeedbackIsError] = useState(false)
 
   async function handleSignOut() {
     setSigningOut(true)
-    const { error } = await supabase.auth.signOut()
-    if (error) {
+    setSessionFeedback(null)
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" })
+      if (error) throw error
+      router.replace("/")
+      router.refresh()
+    } catch (error) {
+      setSessionFeedbackIsError(true)
+      setSessionFeedback(`Could not finish signing out: ${error instanceof Error ? error.message : "Please try again."}`)
+    } finally {
       setSigningOut(false)
-      window.alert(`Could not log out: ${error.message}`)
-      return
     }
-    router.replace("/")
-    router.refresh()
+  }
+
+  async function handleSignOutOtherSessions() {
+    setSigningOut(true)
+    setSessionFeedback(null)
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "others" })
+      if (error) throw error
+      setSessionFeedbackIsError(false)
+      setSessionFeedback("Other sessions can no longer refresh. They will end when their current access token expires.")
+    } catch (error) {
+      setSessionFeedbackIsError(true)
+      setSessionFeedback(`Could not end other sessions: ${error instanceof Error ? error.message : "Please try again."}`)
+    } finally {
+      setSigningOut(false)
+    }
   }
 
   const renderRoute = (route: { label: string; href: string; icon: typeof House; color: string }) => {
@@ -134,6 +157,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
       </div>
 
       <div className="shrink-0 border-t border-sidebar-border bg-sidebar/95 px-4 pb-4 pt-3 backdrop-blur-sm">
+        {sessionFeedback && (
+          <p role={sessionFeedbackIsError ? "alert" : "status"} className={`mb-2 px-3 text-xs leading-5 ${sessionFeedbackIsError ? "text-rose-300" : "text-emerald-300"}`}>
+            {sessionFeedback}
+          </p>
+        )}
         <button
           type="button"
           onClick={handleSignOut}
@@ -142,6 +170,15 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
         >
           <LogOut className="mr-3 h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           {signingOut ? "Logging out…" : "Log out"}
+        </button>
+        <button
+          type="button"
+          onClick={handleSignOutOtherSessions}
+          disabled={signingOut}
+          className="mt-1 flex w-full items-center rounded-xl px-3 py-2 text-left text-[10px] font-semibold tracking-wide text-sidebar-foreground/60 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
+        >
+          <MonitorOff className="mr-3 h-4 w-4 shrink-0" aria-hidden="true" />
+          {signingOut ? "Updating sessions…" : "Sign out other sessions"}
         </button>
       </div>
     </div>
