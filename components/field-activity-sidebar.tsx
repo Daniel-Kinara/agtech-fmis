@@ -22,6 +22,7 @@ import {
   Layers,
   TrendingUp,
   X,
+  AlertCircle,
 } from "lucide-react"
 
 import { LogActivityForm } from "./log-activity-form"
@@ -47,6 +48,7 @@ interface FieldActivitySidebarProps {
   isOpen: boolean
   onClose: () => void
   onFieldUpdate: () => void
+  initialTab?: "activities" | "soil" | "harvest"
 }
 
 export function FieldActivitySidebar({ 
@@ -54,32 +56,37 @@ export function FieldActivitySidebar({
   fieldName, 
   isOpen, 
   onClose,
-  onFieldUpdate 
+  onFieldUpdate,
+  initialTab = "activities",
 }: FieldActivitySidebarProps) {
   const [activities, setActivities] = useState<Activity[]>([])
   const [fieldData, setFieldData] = useState<FieldDetails | null>(null)
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const fetchFieldContext = useCallback(async () => {
     if (!fieldId) return
     setLoading(true)
+    setLoadError(null)
     try {
-      const { data: actData } = await supabase
+      const activityResult = await supabase
         .from("crop_activities")
         .select("*")
         .eq("field_id", fieldId)
         .order("activity_date", { ascending: false })
       
-      const { data: fData } = await supabase
+      const fieldResult = await supabase
         .from("fields")
         .select("current_crop, status")
         .eq("id", fieldId)
         .single()
 
-      setActivities(actData || [])
-      setFieldData(fData)
+      if (activityResult.error) throw activityResult.error
+      if (fieldResult.error) throw fieldResult.error
+      setActivities(activityResult.data || [])
+      setFieldData(fieldResult.data)
     } catch (err) {
-      console.error("Error loading field context:", err)
+      setLoadError(err instanceof Error ? err.message : "Could not load field records.")
     } finally {
       setLoading(false)
     }
@@ -91,8 +98,13 @@ export function FieldActivitySidebar({
   }, [isOpen, fetchFieldContext])
 
   const deleteActivity = async (id: string) => {
+    setLoadError(null)
     const { error } = await supabase.from("crop_activities").delete().eq("id", id)
-    if (!error) setActivities((prev) => prev.filter((act) => act.id !== id))
+    if (error) {
+      setLoadError(error.message)
+      return
+    }
+    setActivities((prev) => prev.filter((act) => act.id !== id))
   }
 
   const getIcon = (type: string) => {
@@ -134,7 +146,7 @@ export function FieldActivitySidebar({
         </div>
 
         {/* 2. NAVIGATION TABS: Also fixed for easy switching */}
-        <Tabs defaultValue="activities" className="flex-1 flex flex-col min-h-0">
+        <Tabs defaultValue={initialTab} className="flex-1 flex flex-col min-h-0">
           <div className="bg-background px-6 py-4">
             <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl border border-border bg-muted p-1">
               <TabsTrigger value="activities" className="gap-2 rounded-lg text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:text-foreground">
@@ -152,6 +164,11 @@ export function FieldActivitySidebar({
           {/* 3. SCROLLABLE CONTENT AREA */}
           <div className="flex-1 min-h-0 px-6">
             <ScrollArea className="h-full pr-4 overflow-y-auto custom-scrollbar">
+              {loadError && (
+                <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {loadError}
+                </div>
+              )}
               
               {/* TIMELINE CONTENT */}
               <TabsContent value="activities" className="mt-0 space-y-6 pb-12 animate-in slide-in-from-bottom-2 duration-300">

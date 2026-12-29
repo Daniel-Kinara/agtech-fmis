@@ -1,6 +1,7 @@
 "use client"
 
 import React from 'react';
+import { Suspense } from 'react';
 import { Sidebar } from "@/components/sidebar";
 import { MobileNav } from "@/components/mobile-nav";
 import { FarmProvider } from '@/services/context/FarmContext';
@@ -13,8 +14,10 @@ export default function DashboardLayout({
   return (
     <FarmProvider>
       <div className="relative flex min-h-screen bg-background text-foreground transition-colors duration-300">
-        <aside className="fixed inset-y-0 z-[80] hidden border-r border-sidebar-border bg-sidebar md:flex md:w-72 md:flex-col">
-          <Sidebar />
+        <aside className="fixed inset-y-0 z-[80] hidden min-h-0 border-r border-sidebar-border bg-sidebar md:flex md:w-72 md:flex-col">
+          <Suspense fallback={<div className="h-full w-full bg-sidebar" aria-hidden="true" />}>
+            <Sidebar />
+          </Suspense>
         </aside>
 
         <main className="flex-1 md:pl-72">

@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useEffect, useState, useCallback } from "react"
+import React, { Suspense, useEffect, useState, useCallback } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { 
   Loader2, Sprout, Map as MapIcon, ChevronRight, 
   Layers, TrendingUp, Wheat, Trash2 
@@ -12,23 +13,44 @@ import { Badge } from "@/components/ui/badge"
 import { AddFieldForm } from "@/components/add-field-form"
 import { FieldActivitySidebar } from "@/components/field-activity-sidebar"
 export default function CropsPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-64 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-amber-600" /></div>}>
+      <CropsPageContent />
+    </Suspense>
+  )
+}
+
+function CropsPageContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const requestedService = searchParams.get("service")
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [fields, setFields] = useState<any[]>([])
-  const [totalHarvest, setTotalHarvest] = useState(0)
+  const [totalHarvestByUnit, setTotalHarvestByUnit] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
-  const [selectedField, setSelectedField] = useState<{id: string, name: string} | null>(null)
-  
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [manualField, setManualField] = useState<{id: string, name: string} | null>(null)
+  const [manualActivityTab, setManualActivityTab] = useState<"activities" | "soil" | "harvest">("activities")
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true)
-      const { data: fieldsData } = await supabase.from("fields").select("*").order("name")
-      const { data: harvestData } = await supabase.from("harvests").select("quantity")
-      const totalWeight = harvestData?.reduce((sum, h) => sum + (Number(h.quantity) || 0), 0) || 0
-      setFields(fieldsData || [])
-      setTotalHarvest(totalWeight)
+      setLoadError(null)
+      const [fieldsResult, harvestResult] = await Promise.all([
+        supabase.from("fields").select("*").order("name"),
+        supabase.from("harvests").select("quantity, unit"),
+      ])
+      if (fieldsResult.error) throw fieldsResult.error
+      if (harvestResult.error) throw harvestResult.error
+      const harvestTotals = (harvestResult.data || []).reduce<Record<string, number>>((totals, harvest) => {
+        const unit = String(harvest.unit || "Unspecified")
+        totals[unit] = (totals[unit] || 0) + (Number(harvest.quantity) || 0)
+        return totals
+      }, {})
+      setFields(fieldsResult.data || [])
+      setTotalHarvestByUnit(harvestTotals)
     } catch (err) {
-      console.error(err)
+      setLoadError(err instanceof Error ? err.message : "Could not load crop records.")
     } finally {
       setLoading(false)
     }
@@ -46,6 +68,13 @@ export default function CropsPage() {
 
   const totalAcres = fields.reduce((acc, f) => acc + (Number(f.size_acres) || 0), 0)
   const activeFields = fields.filter(f => f.status === 'Active').length
+  const harvestSummary = Object.entries(totalHarvestByUnit)
+    .map(([unit, total]) => `${total.toLocaleString("en-KE", { maximumFractionDigits: 2 })} ${unit}`)
+    .join(" · ") || "0"
+  const shortcutTab = requestedService === "soil" || requestedService === "harvest" ? requestedService : null
+  const shortcutField = shortcutTab ? fields[0] : null
+  const selectedField = manualField || (shortcutField ? { id: shortcutField.id, name: shortcutField.name } : null)
+  const initialActivityTab = manualField ? manualActivityTab : shortcutTab || "activities"
 
   if (loading && fields.length === 0) {
     return (
@@ -70,11 +99,17 @@ export default function CropsPage() {
           </div>
         </div>
 
+        {loadError && (
+          <div role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            Crop records could not be loaded. {loadError}
+          </div>
+        )}
+
         {/* Stats Grid */}
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard title="Total Land" value={`${totalAcres.toFixed(1)} Ac`} icon={<Layers className="text-muted-foreground" />} />
           <StatCard title="Active Plots" value={activeFields} icon={<Sprout className="text-emerald-500" />} />
-          <StatCard title="Harvest" value={`${totalHarvest.toLocaleString()} KG`} icon={<Wheat className="text-amber-500" />} />
+          <StatCard title="Recorded harvests" value={harvestSummary} icon={<Wheat className="text-amber-500" />} />
           <StatCard title="Avg Size" value={`${(totalAcres / (fields.length || 1)).toFixed(1)} Ac`} icon={<TrendingUp className="text-blue-500" />} />
         </div>
 
@@ -100,7 +135,10 @@ export default function CropsPage() {
                     <TableRow 
                       key={field.id} 
                       className="cursor-pointer border-border hover:bg-muted"
-                      onClick={() => setSelectedField({ id: field.id, name: field.name })}
+                      onClick={() => {
+                        setManualActivityTab("activities")
+                        setManualField({ id: field.id, name: field.name })
+                      }}
                     >
                       <TableCell className="font-bold text-foreground">
                         <div className="flex items-center gap-2">
@@ -133,7 +171,18 @@ export default function CropsPage() {
           </CardContent>
         </Card>
       </div>
-      <FieldActivitySidebar fieldId={selectedField?.id || ""} fieldName={selectedField?.name || ""} isOpen={!!selectedField} onClose={() => setSelectedField(null)} onFieldUpdate={fetchData} />
+      <FieldActivitySidebar
+        key={`${selectedField?.id || "closed"}-${initialActivityTab}`}
+        fieldId={selectedField?.id || ""}
+        fieldName={selectedField?.name || ""}
+        isOpen={!!selectedField}
+        onClose={() => {
+          setManualField(null)
+          if (shortcutTab) router.replace("/dashboard/crops", { scroll: false })
+        }}
+        onFieldUpdate={fetchData}
+        initialTab={initialActivityTab}
+      />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useEffect, useState, useCallback } from "react"
+import React, { Suspense, useEffect, useState, useCallback } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Trash2, ChevronRight, Store, Loader2, AlertCircle } from "lucide-react"
 import { LivestockStats } from "@/components/livestock-stats"
 import { supabase } from "@/lib/supabase"
@@ -12,6 +13,17 @@ import { Button } from "@/components/ui/button"
 import { ListAssetModal } from "@/components/marketPlace/ListAssestModal" 
 
 export default function LivestockPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-64 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-amber-600" /></div>}>
+      <LivestockPageContent />
+    </Suspense>
+  )
+}
+
+function LivestockPageContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const requestedService = searchParams.get("service")
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [livestock, setLivestock] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -38,12 +50,23 @@ export default function LivestockPage() {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchLivestock() }, [fetchLivestock])
+
+  const treatmentShortcutAnimal = requestedService === "treatments"
+    ? livestock[0]
+    : null
+  const activeAnimal = selectedAnimal || (treatmentShortcutAnimal
+    ? { id: treatmentShortcutAnimal.id, tag: treatmentShortcutAnimal.tag_number }
+    : null)
   
   const deleteField = async (e: React.MouseEvent, id: string, name: string) => {
     e.stopPropagation()
     if (!confirm(`Delete "${name}"?`)) return 
-    await supabase.from("livestock").delete().eq("id", id)
-    fetchLivestock()
+    const { error } = await supabase.from("livestock").delete().eq("id", id)
+    if (error) {
+      setLoadError(error.message)
+      return
+    }
+    await fetchLivestock()
   }
 
   return (
@@ -154,10 +177,13 @@ export default function LivestockPage() {
 
       {/* Modals Section */}
       <TreatmentHistory 
-        isOpen={!!selectedAnimal} 
-        onClose={() => setSelectedAnimal(null)} 
-        animalId={selectedAnimal?.id || ""} 
-        animalTag={selectedAnimal?.tag || ""} 
+        isOpen={!!activeAnimal}
+        onClose={() => {
+          setSelectedAnimal(null)
+          if (requestedService === "treatments") router.replace("/dashboard/livestock", { scroll: false })
+        }}
+        animalId={activeAnimal?.id || ""}
+        animalTag={activeAnimal?.tag || ""}
       />
 
       <ListAssetModal 

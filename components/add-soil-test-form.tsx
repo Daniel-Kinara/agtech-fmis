@@ -6,22 +6,34 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Loader2, Beaker, X, Plus } from "lucide-react"
+import { AlertCircle, Loader2, Beaker, X, Plus } from "lucide-react"
 
 export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRefresh: () => void }) {
   const [loading, setLoading] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setLoading(true)
-
     const formData = new FormData(e.currentTarget)
-    
+    const phLevel = Number(formData.get("ph"))
+    const moistureValue = String(formData.get("moisture") || "").trim()
+    const moisturePercentage = moistureValue ? Number(moistureValue) : null
+    if (!Number.isFinite(phLevel) || phLevel < 0 || phLevel > 14) {
+      setError("Enter a pH value between 0 and 14.")
+      return
+    }
+    if (moisturePercentage !== null && (!Number.isInteger(moisturePercentage) || moisturePercentage < 0 || moisturePercentage > 100)) {
+      setError("Moisture must be a whole number from 0 to 100 percent.")
+      return
+    }
+
+    setError(null)
+    setLoading(true)
     const payload = {
       field_id: fieldId,
-      ph_level: parseFloat(formData.get("ph") as string),
-      moisture_percentage: parseInt(formData.get("moisture") as string),
+      ph_level: phLevel,
+      moisture_percentage: moisturePercentage,
       nitrogen_level: formData.get("nitrogen"),
       phosphorus_level: formData.get("phosphorus"),
       potassium_level: formData.get("potassium"),
@@ -29,15 +41,16 @@ export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRef
       test_date: formData.get("date")
     }
 
-    const { error } = await supabase.from("soil_health").insert([payload])
-
-    if (error) {
-      alert("Error: " + error.message)
-    } else {
+    try {
+      const { error: saveError } = await supabase.from("soil_health").insert([payload])
+      if (saveError) throw saveError
       setShowForm(false)
       onRefresh()
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Could not save this soil analysis.")
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   if (!showForm) {
@@ -55,6 +68,7 @@ export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRef
       </button>
       
       <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <p role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-xs text-destructive"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{error}</p>}
         <div className="flex items-center gap-2 text-emerald-600 mb-2">
           <Beaker className="h-4 w-4" />
           <span className="text-xs font-bold uppercase tracking-tighter">Lab Results</span>
@@ -63,11 +77,11 @@ export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRef
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-[10px] font-bold">pH Level</Label>
-            <Input name="ph" type="number" step="0.1" placeholder="6.5" required className="h-8 text-xs" />
+            <Input name="ph" type="number" min="0" max="14" step="0.1" placeholder="6.5" required className="h-8 text-xs" />
           </div>
           <div className="space-y-1">
             <Label className="text-[10px] font-bold">Moisture %</Label>
-            <Input name="moisture" type="number" placeholder="40" className="h-8 text-xs" />
+            <Input name="moisture" type="number" min="0" max="100" step="1" placeholder="40" className="h-8 text-xs" />
           </div>
         </div>
 

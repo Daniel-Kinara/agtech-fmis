@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import { Suspense } from 'react'
 import { Button } from "@/components/ui/button"
 import { 
   Sheet, 
@@ -13,6 +14,7 @@ import { Sidebar } from "@/components/sidebar"
 
 export function MobileNav() {
   const [isMounted, setIsMounted] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -22,7 +24,7 @@ export function MobileNav() {
   if (!isMounted) return null
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="md:hidden">
           <div className="group flex flex-col gap-1.5 rounded-lg p-2 transition-colors hover:bg-accent">
@@ -32,12 +34,14 @@ export function MobileNav() {
         </div>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
+      <SheetContent side="left" className="h-dvh w-72 overflow-hidden border-sidebar-border bg-sidebar p-0">
         {/* Fix for DialogTitle Error */}
         <SheetHeader className="sr-only">
           <SheetTitle>Navigation Menu</SheetTitle>
         </SheetHeader>
-        <Sidebar />
+          <Suspense fallback={<div className="h-full w-full bg-sidebar" aria-hidden="true" />}>
+            <Sidebar onNavigate={() => setIsOpen(false)} />
+          </Suspense>
       </SheetContent>
     </Sheet>
   )

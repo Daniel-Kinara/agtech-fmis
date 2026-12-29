@@ -5,24 +5,32 @@ import { supabase } from "@/lib/supabase"
 import { Label } from "@/components/ui/label"
 import { AddSoilTestForm } from "./add-soil-test-form"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Trash2, Loader2, FlaskConical, Droplets } from "lucide-react"
+import { AlertCircle, Trash2, Loader2, FlaskConical, Droplets } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function SoilHealthLog({ fieldId }: { fieldId: string }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [logs, setLogs] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const fetchSoilData = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from("soil_health")
-      .select("*")
-      .eq("field_id", fieldId)
-      .order("test_date", { ascending: false })
-    setLogs(data || [])
-    setLoading(false)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from("soil_health")
+        .select("*")
+        .eq("field_id", fieldId)
+        .order("test_date", { ascending: false })
+      if (queryError) throw queryError
+      setLogs(data || [])
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load soil test records.")
+    } finally {
+      setLoading(false)
+    }
   }, [fieldId])
 
   useEffect(() => {
@@ -41,8 +49,8 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
       if (error) throw error
       
       setLogs((prev) => prev.filter(log => log.id !== id))
-    } catch (err) {
-      console.error("Delete failed:", err)
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete this soil test.")
     } finally {
       setDeletingId(null)
     }
@@ -52,6 +60,12 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
     <div className="space-y-6 animate-in fade-in duration-500">
       <AddSoilTestForm fieldId={fieldId} onRefresh={fetchSoilData} />
 
+      {error && (
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+        </div>
+      )}
+
       {/* Tactical Summary Cards */}
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -59,7 +73,7 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
             <FlaskConical className="h-3 w-3" /> Latest pH
           </Label>
           <div className="mt-1 text-2xl font-black text-card-foreground">
-            {logs[0]?.ph_level?.toFixed(1) || "--"}
+            {logs[0]?.ph_level == null ? "--" : Number(logs[0].ph_level).toFixed(1)}
           </div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -67,7 +81,7 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
             <Droplets className="h-3 w-3" /> Moisture
           </Label>
           <div className="mt-1 text-2xl font-black text-card-foreground">
-            {logs[0]?.moisture_percentage || "0"}%
+            {logs[0]?.moisture_percentage == null ? "--" : `${logs[0].moisture_percentage}%`}
           </div>
         </div>
       </div>
@@ -107,7 +121,7 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
                   </TableCell>
                   <TableCell className="text-center">
                     <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
-                      {log.nitrogen_level[0]} · {log.phosphorus_level[0]} · {log.potassium_level[0]}
+                      {log.nitrogen_level?.[0] || "—"} · {log.phosphorus_level?.[0] || "—"} · {log.potassium_level?.[0] || "—"}
                     </span>
                   </TableCell>
                   <TableCell className="text-right pr-4">

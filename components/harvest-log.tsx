@@ -7,24 +7,32 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
-import { Loader2, Wheat, Trash2, TrendingUp, Calendar, Scale } from "lucide-react"
+import { AlertCircle, Loader2, Wheat, Trash2, TrendingUp, Calendar, Scale } from "lucide-react"
 
 export function HarvestLog({ fieldId, currentCrop }: { fieldId: string, currentCrop: string | null }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [harvests, setHarvests] = useState<any[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const fetchHarvests = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from("harvests")
-      .select("*")
-      .eq("field_id", fieldId)
-      .order("harvest_date", { ascending: false })
-    setHarvests(data || [])
-    setLoading(false)
+    setError(null)
+    try {
+      const { data, error: queryError } = await supabase
+        .from("harvests")
+        .select("*")
+        .eq("field_id", fieldId)
+        .order("harvest_date", { ascending: false })
+      if (queryError) throw queryError
+      setHarvests(data || [])
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Could not load harvest records.")
+    } finally {
+      setLoading(false)
+    }
   }, [fieldId])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -32,36 +40,57 @@ export function HarvestLog({ fieldId, currentCrop }: { fieldId: string, currentC
 
   async function handleAddHarvest(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const form = e.currentTarget
+    const formData = new FormData(form)
+    const quantity = Number(formData.get("qty"))
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      setError("Enter a harvest quantity greater than zero.")
+      return
+    }
+    setError(null)
     setSaving(true)
-    const formData = new FormData(e.currentTarget)
     
     const payload = {
       field_id: fieldId,
       crop_name: currentCrop || "Unknown",
-      quantity: parseFloat(formData.get("qty") as string),
+      quantity,
       unit: formData.get("unit"),
       harvest_date: formData.get("date"),
     }
 
-    const { error } = await supabase.from("harvests").insert([payload])
-    if (!error) {
-      fetchHarvests()
-      e.currentTarget.reset()
+    try {
+      const { error: insertError } = await supabase.from("harvests").insert([payload])
+      if (insertError) throw insertError
+      await fetchHarvests()
+      form.reset()
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Could not save this harvest.")
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   async function handleDelete(id: string) {
+    setError(null)
     setDeletingId(id)
-    const { error } = await supabase.from("harvests").delete().eq("id", id)
-    if (!error) {
+    try {
+      const { error: deleteError } = await supabase.from("harvests").delete().eq("id", id)
+      if (deleteError) throw deleteError
       setHarvests((prev) => prev.filter(h => h.id !== id))
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Could not delete this harvest.")
+    } finally {
+      setDeletingId(null)
     }
-    setDeletingId(null)
   }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
+      {error && (
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+        </div>
+      )}
       {/* 1. Tactical Entry Form */}
       {currentCrop ? (
         <form onSubmit={handleAddHarvest} className="space-y-4 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
@@ -75,7 +104,7 @@ export function HarvestLog({ fieldId, currentCrop }: { fieldId: string, currentC
               <Label className="ml-1 flex items-center gap-1 text-[10px] font-bold text-muted-foreground">
                 <Scale className="h-3 w-3" /> Quantity
               </Label>
-              <Input name="qty" type="number" step="0.1" required className="h-9 rounded-xl border-border bg-background text-xs text-foreground" placeholder="0.00" />
+              <Input name="qty" type="number" min="0.1" step="0.1" required className="h-9 rounded-xl border-border bg-background text-xs text-foreground" placeholder="0.00" />
             </div>
             <div className="space-y-1.5">
               <Label className="ml-1 text-[10px] font-bold text-muted-foreground">Unit</Label>

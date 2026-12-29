@@ -1,37 +1,76 @@
 "use client"
 
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import Link from "next/link"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useState } from "react"
 import { cn } from "@/lib/utils"
-import { 
-  LayoutDashboard, 
-  Beef, 
-  Sprout, 
-  Store, 
-  LineChart, 
-  Wallet,
-  House,
-  History,
+import {
   ArrowRightLeft,
+  Beef,
   Cloud,
-  LogOut
+  FlaskConical,
+  History,
+  House,
+  LayoutDashboard,
+  LineChart,
+  LogOut,
+  Map,
+  Store,
+  Wallet,
+  Wheat,
 } from "lucide-react"
-import { supabase } from '@/lib/supabase'
+import { supabase } from "@/lib/supabase"
 
-const routes = [
-  { label: "Home", icon: House, href: "/", color: "text-[#f0b76d]" },
-  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", color: "text-[#8fc99a]" },
-  { label: "Livestock", icon: Beef, href: "/dashboard/livestock", color: "text-[#efaa68]" },
-  { label: "Crops", icon: Sprout, href: "/dashboard/crops", color: "text-[#8fc99a]" },
-  { label: "Crop Timeline", icon: History, href: "/dashboard/crops/timeline", color: "text-[#b5d5a8]" },
-  { label: "Market Prices", icon: LineChart, href: "/dashboard/prices", color: "text-[#a7c7ad]" },
-  { label: "Marketplace", icon: Store, href: "/dashboard/marketplace", color: "text-[#efbd7e]" },
-  { label: "Financials", icon: Wallet, href: "/dashboard/analytics", color: "text-[#9cc8a2]" },
-  { label: "Mixed Farming", icon: ArrowRightLeft, href: "/dashboard/mixed", color: "text-[#e6a454]" },
+const primaryRoutes = [
+  { label: "Home", href: "/", icon: House, color: "text-[#f0b76d]" },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, color: "text-[#a9c9b1]" },
 ]
-export function Sidebar() {
+
+const serviceGroups = [
+  {
+    label: "Crops & fields",
+    routes: [
+      { label: "Field registry", href: "/dashboard/crops", icon: Map, color: "text-[#a9c9b1]" },
+      { label: "Crop timeline", href: "/dashboard/crops/timeline", icon: History, color: "text-[#b7c6dc]" },
+      { label: "Harvest records", href: "/dashboard/crops?service=harvest", icon: Wheat, color: "text-[#f0b76d]" },
+      { label: "Soil health", href: "/dashboard/crops?service=soil", icon: FlaskConical, color: "text-[#9fc9cf]" },
+    ],
+  },
+  {
+    label: "Livestock",
+    routes: [
+      { label: "Herd records", href: "/dashboard/livestock", icon: Beef, color: "text-[#f0b76d]" },
+      { label: "Health & treatments", href: "/dashboard/livestock?service=treatments", icon: FlaskConical, color: "text-[#b7c6dc]" },
+    ],
+  },
+  {
+    label: "Markets",
+    routes: [
+      { label: "Market prices", href: "/dashboard/prices", icon: LineChart, color: "text-[#9fc9cf]" },
+      { label: "Marketplace", href: "/dashboard/marketplace", icon: Store, color: "text-[#f0b76d]" },
+    ],
+  },
+  {
+    label: "Farm planning",
+    routes: [
+      { label: "Financial overview", href: "/dashboard/analytics", icon: Wallet, color: "text-[#b7c6dc]" },
+      { label: "Mixed farming", href: "/dashboard/mixed", icon: ArrowRightLeft, color: "text-[#a9c9b1]" },
+    ],
+  },
+]
+
+function isActiveRoute(href: string, pathname: string, service: string | null) {
+  const [routePath, routeQuery] = href.split("?")
+  if (routePath !== pathname) return false
+  const expectedService = routeQuery?.match(/(?:^|&)service=([^&]+)/)?.[1]
+  if (expectedService) return service === expectedService
+  if (routePath === "/dashboard/crops" || routePath === "/dashboard/livestock") return service === null
+  return true
+}
+
+export function Sidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
 
@@ -43,63 +82,68 @@ export function Sidebar() {
       window.alert(`Could not log out: ${error.message}`)
       return
     }
-    router.replace('/')
+    router.replace("/")
     router.refresh()
   }
 
+  const renderRoute = (route: { label: string; href: string; icon: typeof House; color: string }) => {
+    const active = isActiveRoute(route.href, pathname, searchParams.get("service"))
+    return (
+      <Link
+        key={route.href}
+        href={route.href}
+        aria-current={active ? "page" : undefined}
+        onClick={onNavigate}
+        className={cn(
+          "group flex w-full items-center rounded-xl px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.11em] transition-colors duration-200",
+          active
+            ? "rounded-l-none border-l-[3px] border-[#e5a45d] bg-white/[0.09] pl-[9px] text-white"
+            : "text-[#c5d0dc] hover:bg-white/[0.06] hover:text-white"
+        )}
+      >
+        <route.icon className={cn("mr-3 h-[18px] w-[18px] shrink-0 transition-colors", route.color)} aria-hidden="true" />
+        <span className="truncate">{route.label}</span>
+      </Link>
+    )
+  }
+
   return (
-    <div className="flex h-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-colors duration-300">
-      
-      <div className="flex-1 overflow-y-auto px-5 py-6 scrollbar-hide sm:px-6">
-        <Link href="/" className="flex items-center gap-2 mb-8 group">
-          <div className="rounded-lg bg-[#de8c35] p-1.5 shadow-lg transition-transform group-hover:rotate-3">
-            <Cloud className="h-5 w-5 text-white" />
-          </div>
+    <div className="flex h-full min-h-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 scrollbar-hide sm:px-5">
+        <Link href="/" className="group mb-6 flex items-center gap-2.5 px-1" aria-label="SmartFarm home">
+          <span className="rounded-lg bg-[#de8c35] p-1.5 shadow-sm transition-transform group-hover:rotate-3">
+            <Cloud className="h-5 w-5 text-white" aria-hidden="true" />
+          </span>
           <span className="text-xl font-black uppercase tracking-tighter">
             Smart<span className="text-[#f0b76d]">Farm</span>
           </span>
         </Link>
-        
-        <nav aria-label="Dashboard navigation" className="space-y-1">
-          {routes.map((route) => {
-            const isActive = pathname === route.href
-            return (
-              <Link
-                key={route.href}
-                href={route.href}
-                className={cn(
-                  "group flex w-full cursor-pointer justify-start rounded-xl p-3 text-[11px] font-black uppercase tracking-widest transition-all duration-200",
-                  isActive 
-                    ? "rounded-l-none border-l-4 border-[#e5a45d] bg-white/10 text-white shadow-sm"
-                    : "text-[#c5d4c6] hover:bg-white/[0.07] hover:text-white"
-                )}
-              >
-                <div className="flex items-center flex-1">
-                  <route.icon className={cn("h-5 w-5 mr-3 transition-colors", route.color)} />
-                  {route.label}
-                </div>
-              </Link>
-            )
-          })}
+
+        <nav aria-label="Dashboard navigation" className="space-y-5 pb-3">
+          <div className="space-y-1">{primaryRoutes.map(renderRoute)}</div>
+
+          {serviceGroups.map((group) => (
+            <section key={group.label} aria-label={group.label} className="space-y-1">
+              <h2 className="px-3 pb-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/45">
+                {group.label}
+              </h2>
+              {group.routes.map(renderRoute)}
+            </section>
+          ))}
         </nav>
       </div>
-      
-      {/* 2. Fixed Bottom Section */}
-      <div className="mt-auto border-t border-sidebar-border bg-sidebar/95 px-4 pb-6 backdrop-blur-sm">
-        <div className="space-y-1 pt-4">
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="group flex w-full items-center justify-start rounded-xl p-3 text-[11px] font-black uppercase tracking-widest text-[#c5d4c6] transition hover:bg-white/10 hover:text-white disabled:opacity-60"
-          >
-            <LogOut className="h-5 w-5 mr-3" />
-            {signingOut ? "Logging out…" : "Log out"}
-          </button>
-        </div>
 
+      <div className="shrink-0 border-t border-sidebar-border bg-sidebar/95 px-4 pb-4 pt-3 backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="flex w-full items-center rounded-xl px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.11em] text-[#c5d0dc] transition hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
+        >
+          <LogOut className="mr-3 h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          {signingOut ? "Logging out…" : "Log out"}
+        </button>
       </div>
-
     </div>
   )
 }

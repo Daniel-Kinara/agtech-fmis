@@ -48,7 +48,7 @@ const services = [
   {
     title: "Harvest records",
     description: "Log what you harvest by crop, field, quantity, unit, and date.",
-    href: "/dashboard/crops",
+    href: "/dashboard/crops?service=harvest",
     icon: Wheat,
     tone: "lime",
     detail: "Yield history · Crop records",
@@ -80,7 +80,7 @@ const services = [
   {
     title: "Soil health",
     description: "Keep soil test readings and notes alongside the plots they describe.",
-    href: "/dashboard/crops",
+    href: "/dashboard/crops?service=soil",
     icon: Map,
     tone: "rose",
     detail: "Soil tests · Plot history",

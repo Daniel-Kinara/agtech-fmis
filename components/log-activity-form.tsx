@@ -18,6 +18,7 @@ export function LogActivityForm({ fieldId, onRefresh }: LogActivityFormProps) {
   const [loading, setLoading] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [selectedType, setSelectedType] = useState("Planting")
+  const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -28,6 +29,8 @@ export function LogActivityForm({ fieldId, onRefresh }: LogActivityFormProps) {
     const cropName = formData.get("crop_name") as string
     const newStatus = formData.get("status") as string
 
+    setError(null)
+    let activitySaved = false
     try {
       const { error: activityError } = await supabase
         .from("crop_activities")
@@ -40,6 +43,7 @@ export function LogActivityForm({ fieldId, onRefresh }: LogActivityFormProps) {
         }])
 
       if (activityError) throw activityError
+      activitySaved = true
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const updateData: any = { status: newStatus }
@@ -56,7 +60,10 @@ export function LogActivityForm({ fieldId, onRefresh }: LogActivityFormProps) {
       setShowForm(false)
       onRefresh()
     } catch (err) {
-      console.error("Form Error:", err)
+      const details = err instanceof Error ? err.message : "Please try again."
+      setError(activitySaved
+        ? `The activity was saved, but the field status could not be updated. ${details}`
+        : `Could not save this activity. ${details}`)
     } finally {
       setLoading(false)
     }
@@ -107,6 +114,7 @@ export function LogActivityForm({ fieldId, onRefresh }: LogActivityFormProps) {
       {/* Form Content: Tight spacing to keep 'Save' visible */}
       {showForm && (
         <form onSubmit={handleSubmit} className="mt-4 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
+          {error && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-2 text-xs text-destructive">{error}</p>}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1">
               <Label className="ml-1 text-[8px] font-black uppercase tracking-widest text-muted-foreground">Type</Label>

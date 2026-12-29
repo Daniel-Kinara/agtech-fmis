@@ -16,6 +16,10 @@ Supabase Auth stores credentials and verification state in `auth.users`. The mig
 
 The browser and server use cookie-backed Supabase clients. Next.js `proxy.ts` refreshes the session and gates `/dashboard` routes. The database policies remain responsible for protecting each account's records.
 
+## Market price source
+
+The market price workspace reads Kenya market observations published by the World Food Programme through the [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-kenya). The server route discovers the current CSV resource from HDX and caches it for one hour, so no additional API key or environment variable is needed. The workspace shows the latest reported row for each market, commodity, unit, and price type from the last 24 months. WFP observations are generally monthly and can lag current offers, so check each row's date before relying on it.
+
 ## Project commands
 
 - `npm run dev` starts the development server.
