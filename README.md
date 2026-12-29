@@ -1,15 +1,20 @@
 # SmartFarm FMIS
 
-SmartFarm is a farm management application for field activity, livestock, harvest, mixed-farming, marketplace, and financial records.
+SmartFarm is a farm management workspace for field activity, crops, livestock, harvests, mixed-farming records, marketplace listings, and financial reviews. The public home page explains the services; farm records and dashboard routes require a verified account.
 
 ## Local setup
 
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local`.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the values from your Supabase project.
-4. Start the app with `npm run dev` and open `http://localhost:3000`.
+4. Apply the SQL migration in `supabase/migrations/20261229000100_auth_and_farm_data_rls.sql` to the project database.
+5. In Supabase Auth URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback**` to the allowed redirect URLs. The callback receives a `next` query parameter after signup. Add `https://your-domain.com/auth/callback**` when deploying.
+6. Enable email confirmations in Supabase Auth and configure the project email provider for the delivery volume you expect.
+7. Start the app with `npm run dev` and open `http://localhost:3000`.
 
-The app reads and writes records through Supabase. Configure the tables and row-level security policies in the Supabase project before using it with real farm data. This repository does not currently include Supabase migrations.
+Supabase Auth stores credentials and verification state in `auth.users`. The migration creates an app profile row on signup, adds account ownership to farm tables, and enables row-level security. New farm rows are assigned to the signed-in user automatically. Existing farm rows keep a null owner until you assign them to the correct account; they remain hidden by RLS until that ownership is backfilled.
+
+The browser and server use cookie-backed Supabase clients. Next.js `proxy.ts` refreshes the session and gates `/dashboard` routes. The database policies remain responsible for protecting each account's records.
 
 ## Project commands
 

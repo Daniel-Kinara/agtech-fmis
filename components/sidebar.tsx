@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { cn } from "@/lib/utils"
 import { 
   LayoutDashboard, 
@@ -13,9 +15,11 @@ import {
   House,
   History,
   ArrowRightLeft,
-  Cloud
+  Cloud,
+  LogOut
 } from "lucide-react"
 import { ModeToggle } from './mode-toggle'
+import { supabase } from '@/lib/supabase'
 
 const routes = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", color: "text-sky-400" },
@@ -29,6 +33,20 @@ const routes = [
 ]
 export function Sidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    const { error } = await supabase.auth.signOut()
+    if (error) {
+      setSigningOut(false)
+      window.alert(`Could not log out: ${error.message}`)
+      return
+    }
+    router.replace('/')
+    router.refresh()
+  }
 
   return (
     <div className="flex flex-col h-full bg-slate-950 text-white border-r border-slate-800 transition-colors duration-300">
@@ -78,6 +96,15 @@ export function Sidebar() {
             <House className="h-5 w-5 mr-3" />
             Home
           </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="text-[11px] group flex p-3 w-full items-center justify-start font-black uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition disabled:opacity-60"
+          >
+            <LogOut className="h-5 w-5 mr-3" />
+            {signingOut ? 'Logging out…' : 'Log out'}
+          </button>
         </div>
 
         {/* High-Visibility Appearance Card */}

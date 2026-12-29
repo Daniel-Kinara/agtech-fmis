@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { FarmProvider } from "@/services/context/FarmContext";
 
 
 export const metadata: Metadata = {
-  title: "SmartFarm FMIS",
-  description: "Modern Farm Management Information System",
+  title: "SmartFarm | Farm management, connected",
+  description: "Bring field work, crops, livestock, harvest, and farm finances into one practical workspace.",
 };
 
 export default function RootLayout({
@@ -24,9 +23,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <FarmProvider>
-            {children}
-          </FarmProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

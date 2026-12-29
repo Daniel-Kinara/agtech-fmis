@@ -4,6 +4,7 @@ import React from 'react';
 import { Sidebar } from "@/components/sidebar";
 import { MobileNav } from "@/components/mobile-nav"; // This will contain our enhanced Hamburger
 import { ModeToggle } from '@/components/mode-toggle';
+import { FarmProvider } from '@/services/context/FarmContext';
 
 export default function DashboardLayout({
   children,
@@ -11,6 +12,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
+    <FarmProvider>
     <div className="relative flex min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       
       {/* Sidebar for Desktop - Updated with our brand colors */}
@@ -41,5 +43,6 @@ export default function DashboardLayout({
         </div>
       </main>
     </div>
+    </FarmProvider>
   );
 }
