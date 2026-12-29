@@ -8,9 +8,25 @@ SmartFarm is a farm management workspace for field activity, crops, livestock, h
 2. Copy `.env.example` to `.env.local`.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the values from your Supabase project.
 4. Apply the SQL migration in `supabase/migrations/20261229000100_auth_and_farm_data_rls.sql` to the project database.
-5. In Supabase Auth URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback**` to the allowed redirect URLs. The callback receives a `next` query parameter after signup. Add `https://your-domain.com/auth/callback**` when deploying.
+5. In Supabase Auth URL Configuration, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. The callback receives a `next` query parameter after signup. Add `https://your-domain.com/auth/callback` when deploying.
 6. Enable email confirmations in Supabase Auth and configure the project email provider for the delivery volume you expect.
-7. Start the app with `npm run dev` and open `http://localhost:3000`.
+7. For email-code signup, update the Supabase **Confirm signup** email template as shown below. Email-link signup and email-code signup share this template, so the conditional selects the matching message. Keep the standard confirmation link in the `else` branch. See the [Supabase email template guide](https://supabase.com/docs/guides/auth/auth-email-templates).
+8. To enable SMS signup, enable phone authentication and configure an SMS provider in Supabase Auth. Provider credentials belong in Supabase's dashboard settings, not in `NEXT_PUBLIC_` variables. Set delivery limits and abuse protection for the expected traffic. See the [Supabase phone login guide](https://supabase.com/docs/guides/auth/phone-login).
+9. Start the app with `npm run dev` and open `http://localhost:3000`.
+
+Use this template body for the Supabase **Confirm signup** email. The `verification_method` user metadata is set by signup and selects the message type.
+
+```html
+<h2>Confirm your SmartFarm account</h2>
+{{ if eq .Data.verification_method "email-code" }}
+  <p>Enter this one-time code in SmartFarm:</p>
+  <p style="font-size: 28px; font-weight: bold; letter-spacing: 8px">{{ .Token }}</p>
+{{ else }}
+  <p><a href="{{ .ConfirmationURL }}">Confirm your email address</a></p>
+{{ end }}
+```
+
+SMS signup requires a phone number in international format. Kenyan local numbers beginning with `07` or `01` are converted to `+254` by the app. The password remains the sign-in credential for all three methods, and SMS users can log in with their phone number and password.
 
 Supabase Auth stores credentials and verification state in `auth.users`. The migration creates an app profile row on signup, adds account ownership to farm tables, and enables row-level security. New farm rows are assigned to the signed-in user automatically. Existing farm rows keep a null owner until you assign them to the correct account; they remain hidden by RLS until that ownership is backfilled.
 
