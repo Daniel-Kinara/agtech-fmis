@@ -1,10 +1,11 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import { useState, useEffect } from "react"
 import { generateUniversalReport } from "@/lib/report-generator"
 import { supabase } from "@/lib/supabase"
 import { MixedFarmingOverview } from "@/components/mixed-farming-overview"
 import { LogSynergyForm } from "@/components/log-synergy-form"
+import { Button } from "@/components/ui/button"
 import { 
   Card, 
   CardHeader, 
@@ -16,21 +17,36 @@ import {
   Recycle, 
   Sparkles, 
   Info, 
-  ShieldCheck,
-  Zap,
   Beef,
   Sprout,
-  Loader2
+  Loader2,
+  Download,
+  AlertCircle
 } from "lucide-react"
+
+type FieldRecord = {
+  id: string
+  name: string
+  current_crop: string | null
+  size_acres: number | null
+  status: string | null
+}
+
+type LivestockRecord = {
+  id: string
+  tag_number: string
+  species: string
+  status: string | null
+  weight: number | null
+}
 
 export default function MixedFarmingPage() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [inventory, setInventory] = useState({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    crops: [] as any[],
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    livestock: [] as any[],
-    loading: true
+    crops: [] as FieldRecord[],
+    livestock: [] as LivestockRecord[],
+    loading: true,
+    error: null as string | null,
   })
 
   const handleRefresh = () => {
@@ -38,28 +54,44 @@ export default function MixedFarmingPage() {
     fetchInventory()
   }
   const onExport = () => {
-  generateUniversalReport({
-    title: "Mixed Farming Report",
-    livestock: inventory.livestock,
-    crops: inventory.crops,
-    efficiency: { score: "75%", label: "Self-Sufficient" }
-  })
-}
+    generateUniversalReport({
+      title: "Mixed Farming Report",
+      livestock: inventory.livestock,
+      crops: inventory.crops,
+    })
+  }
 
   const fetchInventory = async () => {
-    setInventory(prev => ({ ...prev, loading: true }))
-    
-    // FETCH REAL DATA: Targeting specific columns to populate the image_567842.png section
-    const [cropsRes, liveRes] = await Promise.all([
-      supabase.from("crops").select("id, crop_type, acreage, status"),
-      supabase.from("livestock").select("id, category, quantity, health_status")
-    ])
+    setInventory((prev) => ({ ...prev, loading: true, error: null }))
 
-    setInventory({
-      crops: cropsRes.data || [],
-      livestock: liveRes.data || [],
-      loading: false
-    })
+    try {
+      const [fieldsResult, livestockResult] = await Promise.all([
+        supabase
+          .from("fields")
+          .select("id, name, current_crop, size_acres, status")
+          .order("name"),
+        supabase
+          .from("livestock")
+          .select("id, tag_number, species, status, weight")
+          .order("tag_number"),
+      ])
+
+      if (fieldsResult.error) throw fieldsResult.error
+      if (livestockResult.error) throw livestockResult.error
+
+      setInventory({
+        crops: fieldsResult.data || [],
+        livestock: livestockResult.data || [],
+        loading: false,
+        error: null,
+      })
+    } catch (fetchError) {
+      setInventory((prev) => ({
+        ...prev,
+        loading: false,
+        error: fetchError instanceof Error ? fetchError.message : "Could not load farm inventory.",
+      }))
+    }
   }
 
   useEffect(() => {
@@ -84,6 +116,9 @@ export default function MixedFarmingPage() {
           </div>
           
           <div className="flex items-center gap-3 w-full md:w-auto">
+             <Button variant="outline" className="h-11" onClick={onExport} disabled={inventory.loading}>
+               <Download className="mr-2 h-4 w-4" /> Export report
+             </Button>
              <LogSynergyForm onRefresh={handleRefresh} />
           </div>
         </div>
@@ -99,27 +134,25 @@ export default function MixedFarmingPage() {
             <div className="absolute top-0 left-0 w-1.5 h-full bg-emerald-500" />
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-lg font-bold">
+              <CardTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-lg font-bold">
                     <Sparkles className="h-5 w-5" /> 
-                    System Efficiency
+                    Resource tracking
                 </CardTitle>
-                <Zap className="h-4 w-4 text-emerald-500 opacity-50" />
               </div>
-              <CardDescription className="dark:text-slate-400">How well your departments support each other.</CardDescription>
+              <CardDescription className="dark:text-slate-400">Recorded transfers between crop and livestock operations.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Your current data suggests that <span className="font-bold text-slate-900 dark:text-white underline decoration-emerald-500/30">Organic Integration</span> is 
-                reducing your dependence on external synthetic inputs.
+                Use the transfer ledger below to review resources moved between fields and livestock. Efficiency and savings are not estimated until the required input and cost records are available.
               </p>
               
               <div className="flex items-center gap-4 p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/50">
                  <div className="bg-white dark:bg-slate-800 p-2 rounded-xl shadow-sm">
-                    <ShieldCheck className="h-6 w-6 text-emerald-600" />
+                    <Info className="h-6 w-6 text-emerald-600" />
                  </div>
                  <div>
-                    <p className="text-[10px] font-black text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">Sustainability Goal</p>
-                    <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">75% Self-sufficiency reached this quarter.</p>
+                    <p className="text-[10px] font-black text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">Measured records</p>
+                    <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">Transfer quantities come from your activity ledger.</p>
                  </div>
               </div>
             </CardContent>
@@ -137,7 +170,6 @@ export default function MixedFarmingPage() {
               <div className="space-y-3">
                 <FlowItem color="bg-emerald-500" label="Fodder" route="Crops → Cows" />
                 <FlowItem color="bg-orange-500" label="Manure" route="Cows → Fields" />
-                <FlowItem color="bg-blue-500" label="Bedding" route="Crops → Barns" />
               </div>
             </CardContent>
           </Card>
@@ -145,6 +177,11 @@ export default function MixedFarmingPage() {
 
         {/* REAL-TIME ASSET REGISTRY: THE SECTION FROM image_567842.png */}
         <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
+          {inventory.error && (
+            <div role="alert" className="md:col-span-2 flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+              <AlertCircle className="h-4 w-4 shrink-0" /> {inventory.error}
+            </div>
+          )}
           {/* LIVESTOCK ASSETS */}
           <Card className="border-none shadow-lg bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -161,9 +198,10 @@ export default function MixedFarmingPage() {
                   inventory.livestock.map((live) => (
                     <InventoryItem 
                       key={live.id} 
-                      title={live.category} 
-                      value={`${live.quantity} Head`} 
-                      status={live.health_status} 
+                      title={live.species || "Livestock"}
+                      subtitle={live.tag_number}
+                      value={live.weight ? `${live.weight} kg` : "Weight not recorded"}
+                      status={live.status || "Status not recorded"}
                       color="text-orange-500" 
                     />
                   ))
@@ -190,9 +228,10 @@ export default function MixedFarmingPage() {
                   inventory.crops.map((crop) => (
                     <InventoryItem 
                       key={crop.id} 
-                      title={crop.crop_type} 
-                      value={`${crop.acreage} Acres`} 
-                      status={crop.status} 
+                      title={crop.current_crop || crop.name}
+                      subtitle={crop.name}
+                      value={`${crop.size_acres ?? "—"} Acres`}
+                      status={crop.status || "Status not recorded"}
                       color="text-emerald-500" 
                     />
                   ))
@@ -222,11 +261,12 @@ function FlowItem({ color, label, route }: { color: string, label: string, route
     )
 }
 
-function InventoryItem({ title, value, status, color }: { title: string, value: string, status: string, color: string }) {
+function InventoryItem({ title, subtitle, value, status, color }: { title: string, subtitle?: string, value: string, status: string, color: string }) {
   return (
     <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div>
         <p className="text-sm font-black text-slate-900 dark:text-white uppercase">{title}</p>
+        {subtitle && <p className="text-[10px] text-slate-500 font-medium mt-0.5">{subtitle}</p>}
         <p className={`text-[10px] font-bold ${color} uppercase tracking-widest`}>{status}</p>
       </div>
       <div className="text-right">

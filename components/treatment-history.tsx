@@ -5,7 +5,6 @@ import { supabase } from "@/lib/supabase"
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet"

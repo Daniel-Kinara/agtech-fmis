@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useEffect, useState, useCallback } from "react"
-import { Trash2, ChevronRight, Store } from "lucide-react"
+import { Trash2, ChevronRight, Store, Loader2, AlertCircle } from "lucide-react"
 import { LivestockStats } from "@/components/livestock-stats"
 import { supabase } from "@/lib/supabase"
 import { AddLivestockForm } from "@/components/add-livestock-form"
@@ -15,6 +15,7 @@ export default function LivestockPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [livestock, setLivestock] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [selectedAnimal, setSelectedAnimal] = useState<{id: string, tag: string} | null>(null)
   
   // State for Marketplace Modal
@@ -24,9 +25,15 @@ export default function LivestockPage() {
   const fetchLivestock = useCallback(async () => {
     try {
       setLoading(true)
-      const { data } = await supabase.from("livestock").select("*").order("created_at", { ascending: false })
+      setLoadError(null)
+      const { data, error } = await supabase.from("livestock").select("*").order("created_at", { ascending: false })
+      if (error) throw error
       setLivestock(data || [])
-    } catch (err) { console.error(err) } finally { setLoading(false) }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Could not load livestock records.")
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -57,7 +64,7 @@ export default function LivestockPage() {
         <Card className="shadow-sm border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden">
           <CardHeader className="bg-white dark:bg-slate-900 p-6">
             <CardTitle className="text-slate-900 dark:text-slate-100">Herd Management</CardTitle>
-            <CardDescription className="dark:text-slate-400 text-xs">Real-time sync with Kajiado Cloud.</CardDescription>
+            <CardDescription className="dark:text-slate-400 text-xs">Animal records and health status for your herd.</CardDescription>
           </CardHeader>
           <CardContent className="p-0 md:p-6 md:pt-0">
             <div className="overflow-x-auto">
@@ -73,7 +80,27 @@ export default function LivestockPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {livestock.map((animal) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
+                        <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-emerald-600" />
+                        Loading livestock records…
+                      </TableCell>
+                    </TableRow>
+                  ) : loadError ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-24 text-center text-sm text-destructive">
+                        <AlertCircle className="mx-auto mb-2 h-5 w-5" />
+                        {loadError}
+                      </TableCell>
+                    </TableRow>
+                  ) : livestock.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
+                        No livestock records yet. Add an animal to start your herd registry.
+                      </TableCell>
+                    </TableRow>
+                  ) : livestock.map((animal) => (
                     <TableRow 
                       key={animal.id} 
                       className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 border-slate-100 dark:border-slate-800"

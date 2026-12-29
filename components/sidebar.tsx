@@ -1,6 +1,5 @@
 "use client"
 
-import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from "@/lib/utils"
@@ -11,8 +10,7 @@ import {
   Store, 
   LineChart, 
   Wallet,
-  Settings,
-  LogOut,
+  House,
   History,
   ArrowRightLeft,
   Cloud
@@ -29,21 +27,6 @@ const routes = [
   { label: "Financials", icon: Wallet, href: "/dashboard/analytics", color: "text-emerald-500" },
   { label: "Mixed Farming", icon: ArrowRightLeft, href: "/dashboard/mixed", color: "text-amber-500" },
 ]
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const SidebarItem = ({ icon: Icon, label, href, isLive = false }: { icon: any, label: string, href: string, isLive?: boolean }) => (
-  <Link href={href} className="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-slate-800">
-    <Icon className="h-5 w-5 text-slate-400 group-hover:text-amber-500" />
-    <span className="text-sm font-bold text-slate-300 group-hover:text-white uppercase tracking-wider">
-      {label}
-    </span>
-    {isLive && (
-      <span className="relative flex h-2 w-2">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-      </span>
-    )}
-  </Link>
-);
 export function Sidebar() {
   const pathname = usePathname()
 
@@ -85,21 +68,16 @@ export function Sidebar() {
         </nav>
       </div>
       
-      {/* 2. Fixed Bottom Section (Appearance & Logout) */}
+      {/* 2. Fixed Bottom Section */}
       <div className="mt-auto px-4 pb-6 space-y-4 bg-slate-950/80 backdrop-blur-sm border-t border-slate-800">
         <div className="space-y-1 pt-4">
           <Link 
-            href="/dashboard/settings" 
+            href="/"
             className="text-[11px] group flex p-3 w-full justify-start font-black uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition"
           >
-            <Settings className="h-5 w-5 mr-3" />
-            Settings
+            <House className="h-5 w-5 mr-3" />
+            Home
           </Link>
-          
-          <div className="text-[11px] group flex p-3 w-full justify-start font-black uppercase tracking-widest text-slate-400 hover:text-rose-500 cursor-pointer hover:bg-rose-500/10 rounded-xl transition">
-            <LogOut className="h-5 w-5 mr-3" />
-            Logout
-          </div>
         </div>
 
         {/* High-Visibility Appearance Card */}

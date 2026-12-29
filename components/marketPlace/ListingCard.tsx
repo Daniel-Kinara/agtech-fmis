@@ -12,8 +12,8 @@ export const ListingCard = ({ item }: { item: any }) => (
       <p>Origin: {item.location}</p>
       <p>Weight/Qty: {item.quantity}</p>
     </div>
-    <Button className="w-full bg-emerald-600 hover:bg-emerald-700">
-      Buy Now
+    <Button className="w-full" variant="secondary" disabled>
+      Checkout unavailable
     </Button>
   </div>
 );

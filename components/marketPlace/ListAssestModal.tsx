@@ -19,34 +19,44 @@ interface ListAssetModalProps {
 export function ListAssetModal({ isOpen, onClose, asset, onSuccess }: ListAssetModalProps) {
   const [price, setPrice] = useState("")
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const closeModal = () => {
+    setError(null)
+    onClose()
+  }
 
   const handleListing = async () => {
-    if (!price || isNaN(Number(price))) return
+    const parsedPrice = Number(price)
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      setError("Enter an asking price greater than zero.")
+      return
+    }
 
     try {
       setLoading(true)
+      setError(null)
       const { error } = await listAssetForSale(
         asset.id,
         `${asset.species} (Tag: ${asset.tag_number})`,
-        Number(price),
+        parsedPrice,
         'livestock',
         "1 Head" // Standard quantity for livestock
       )
 
-      if (!error) {
-        onSuccess()
-        onClose()
-      }
+      if (error) throw error
+      onSuccess()
+      setPrice("")
+      closeModal()
     } catch (err) {
-      console.error(err)
+      setError(err instanceof Error ? err.message : "Could not create the listing. Please try again.")
     } finally {
       setLoading(false)
-      setPrice("")
     }
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) closeModal() }}>
       <DialogContent className="sm:max-w-[425px] border-slate-200 dark:border-slate-800">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -63,15 +73,23 @@ export function ListAssetModal({ isOpen, onClose, asset, onSuccess }: ListAssetM
             <Input
               id="price"
               type="number"
+              min="1"
+              step="1"
               placeholder="e.g. 45000"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              onChange={(e) => {
+                setPrice(e.target.value)
+                setError(null)
+              }}
               className="col-span-3 font-mono font-bold text-emerald-600"
             />
           </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">{error}</p>
+          )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={closeModal} disabled={loading}>Cancel</Button>
           <Button 
             onClick={handleListing} 
             disabled={loading || !price}

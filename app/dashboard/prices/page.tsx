@@ -1,111 +1,150 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import Link from "next/link"
+import { useCallback, useEffect, useState } from "react"
+import { AlertCircle, ChartNoAxesCombined, Info, Loader2, Package, Sprout } from "lucide-react"
 import { supabase } from "@/lib/supabase"
-import { 
-  TrendingUp, Info, Loader2, ArrowUpRight, Calculator, X 
-} from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+
+type HarvestRecord = {
+  id: string
+  crop_name: string
+  quantity: number
+  unit: string
+  harvest_date: string
+}
 
 export default function MarketPricesPage() {
+  const [inventory, setInventory] = useState<HarvestRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const [inventory, setInventory] = useState<{ name: string, quantity: number }[]>([])
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  
-  // Current Market Rates (Mocked for Nairobi)
-  const marketRates = { maize: 5600, beans: 9550 }
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    async function fetchInventory() {
-      // Pulling current stock levels from your crops table
-      const { data } = await supabase.from("crops").select("crop_type, current_stock")
-      
-      if (data) {
-        const formatted = data.map(d => ({
-          name: d.crop_type,
-          quantity: d.current_stock || 0
-        }))
-        setInventory(formatted)
-      }
+  const fetchInventory = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const { data, error: queryError } = await supabase
+        .from("harvests")
+        .select("id, crop_name, quantity, unit, harvest_date")
+        .order("harvest_date", { ascending: false })
+
+      if (queryError) throw queryError
+      setInventory(data || [])
+    } catch (fetchError) {
+      setError(
+        fetchError instanceof Error
+          ? fetchError.message
+          : "Could not load crop inventory."
+      )
+    } finally {
       setLoading(false)
     }
-    fetchInventory()
   }, [])
 
-  const formatKES = (val: number) => 
-    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(val)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchInventory()
+  }, [fetchInventory])
 
-  const totalPotentialValue = inventory.reduce((acc, item) => {
-    const rate = item.name.toLowerCase().includes('maize') ? marketRates.maize : marketRates.beans
-    return acc + (item.quantity * rate)
-  }, 0)
-
-  if (loading) return <div className="flex h-[60vh] items-center justify-center"><Loader2 className="animate-spin text-amber-500 h-10 w-10" /></div>
+  const formatQuantity = (quantity: number | null) =>
+    Number(quantity || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 })
 
   return (
-    <div className="p-4 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-700">
-      {/* Existing Header & Chart logic... */}
+    <div className="mx-auto max-w-6xl space-y-8 pb-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <Badge variant="outline" className="gap-2 border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+            <ChartNoAxesCombined className="h-3.5 w-3.5" /> Market intelligence
+          </Badge>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Market prices</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Review recorded crop stock and available pricing data.
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" onClick={() => void fetchInventory()} disabled={loading}>
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sprout className="mr-2 h-4 w-4" />}
+          Refresh harvests
+        </Button>
+      </header>
 
-      {/* MARKET INTELLIGENCE BOX WITH LIVE CALCULATION */}
-      <div className="bg-amber-500/10 border border-amber-500/20 rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
-            <Calculator className="h-32 w-32 text-amber-500" />
+      <Card className="border-amber-200 bg-amber-50/70 shadow-sm dark:border-amber-900 dark:bg-amber-950/30">
+        <CardContent className="flex gap-4 p-5 sm:p-6">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 shadow-sm dark:bg-slate-900 dark:text-amber-300">
+            <Info className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="font-semibold text-amber-950 dark:text-amber-100">Verified market prices are not connected</h2>
+            <p className="text-sm leading-6 text-amber-900/80 dark:text-amber-200/80">
+              This deployment does not have a verified Kenyan market-price feed configured. Price estimates and selling recommendations are hidden until reliable rates are available.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <section aria-labelledby="harvest-records-heading" className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="harvest-records-heading" className="text-lg font-semibold">Recorded harvests</h2>
+            <p className="text-sm text-muted-foreground">Harvest quantities recorded by field activity.</p>
+          </div>
+          {!loading && <span className="text-sm text-muted-foreground">{inventory.length} records</span>}
         </div>
 
-        <div className="flex-1 space-y-4 relative z-10">
-           <div className="flex items-center gap-3 text-amber-500">
-              <Info className="h-6 w-6" />
-              <h3 className="text-lg font-black uppercase tracking-tighter">Selling Recommendation</h3>
-           </div>
-           <p className="text-sm text-slate-400 font-medium leading-relaxed max-w-xl">
-             Your current inventory of <span className="text-white font-bold">{inventory.length} crop types</span> is valued at peak market rates. Based on Nairobi&apos;s current <span className="text-amber-500 font-bold">{formatKES(marketRates.maize)}/bag</span> maize index, we suggest a partial liquidation.
-           </p>
-        </div>
+        {error && (
+          <div role="alert" className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 shrink-0" /> {error}
+          </div>
+        )}
 
-        <div className="text-center md:text-right relative z-10">
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Estimated Value</p>
-            <p className="text-4xl font-black text-white mb-4">{formatKES(totalPotentialValue)}</p>
-            <Button 
-                onClick={() => setIsModalOpen(true)}
-                className="bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest rounded-xl px-8"
-            >
-                View Breakdown
-            </Button>
-        </div>
-      </div>
-
-      {/* PROFIT BREAKDOWN MODAL */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <Card className="w-full max-w-md bg-[#111218] border-white/10">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/5">
-              <CardTitle className="text-sm font-black uppercase text-amber-500">Liquidation Estimate</CardTitle>
-              <X className="h-4 w-4 text-slate-500 cursor-pointer" onClick={() => setIsModalOpen(false)} />
-            </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              {inventory.map((item, i) => (
-                <div key={i} className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
-                  <div>
-                    <p className="text-xs font-black text-white uppercase">{item.name}</p>
-                    <p className="text-[10px] text-slate-500 font-bold">{item.quantity} Units in Stock</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-black text-emerald-400">
-                        {formatKES(item.quantity * (item.name.toLowerCase().includes('maize') ? marketRates.maize : marketRates.beans))}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              <div className="pt-4 mt-2">
-                <Button className="w-full bg-white text-black font-black uppercase text-[10px] tracking-widest h-12">
-                   Post to Marketplace
-                </Button>
-              </div>
+        {loading ? (
+          <Card>
+            <CardContent className="flex items-center justify-center py-16">
+              <Loader2 className="h-6 w-6 animate-spin text-emerald-600" aria-label="Loading crop inventory" />
             </CardContent>
           </Card>
-        </div>
-      )}
+        ) : error ? null : inventory.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+              <Sprout className="h-8 w-8 text-muted-foreground" />
+              <div>
+              <p className="font-medium">No harvest records found</p>
+              <p className="mt-1 text-sm text-muted-foreground">Log a harvest from a field to see its recorded quantity here.</p>
+              </div>
+              <Button asChild variant="outline">
+                <Link href="/dashboard/crops">Open crop management</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {inventory.map((item) => (
+              <Card key={item.id} className="border-slate-200 shadow-sm dark:border-slate-800">
+                <CardContent className="flex items-start justify-between gap-4 p-5">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{item.crop_name || "Unnamed crop"}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Harvested {new Date(`${item.harvest_date}T00:00:00`).toLocaleDateString("en-KE", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
+                    <p className="mt-0.5 text-xl font-bold">{formatQuantity(item.quantity)} {item.unit}</p>
+                  </div>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <Package className="h-5 w-5" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   )
 }

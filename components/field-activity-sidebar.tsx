@@ -5,9 +5,7 @@ import { supabase } from "@/lib/supabase"
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
-  SheetDescription,
 } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -24,13 +22,11 @@ import {
   Layers,
   TrendingUp,
   X,
-  PlusCircle
 } from "lucide-react"
 
 import { LogActivityForm } from "./log-activity-form"
 import { SoilHealthLog } from "./soil-health-log"
 import { HarvestLog } from "./harvest-log"
-import { cn } from "@/lib/utils"
 
 interface Activity {
   id: string

@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { Loader2, Wheat, Trash2, TrendingUp, Calendar, Scale } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 export function HarvestLog({ fieldId, currentCrop }: { fieldId: string, currentCrop: string | null }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

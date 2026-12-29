@@ -11,7 +11,6 @@ import {
   Cloud,
   LayoutDashboard,
   Menu,
-  X,
   ChevronRight,
   Database
 } from "lucide-react"
@@ -28,6 +27,7 @@ import { cn } from "@/lib/utils"
 export default function SelectionPage() {
   const [mixedStats, setMixedStats] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
+  const [statsError, setStatsError] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -40,6 +40,7 @@ export default function SelectionPage() {
         if (error) throw error
         setMixedStats(count || 0)
       } catch (err) {
+        setStatsError(true)
         console.error("Error fetching mixed farming stats:", err)
       } finally {
         setLoading(false)
@@ -49,7 +50,7 @@ export default function SelectionPage() {
   }, [])
 
   const navLinks = [
-    { name: "Global Dashboard", href: "/", icon: LayoutDashboard, color: "text-amber-500" },
+    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, color: "text-amber-500" },
     { name: "Crop Farmer", href: "/dashboard/crops", icon: Sprout, color: "text-emerald-500" },
     { name: "Livestock Manager", href: "/dashboard/livestock", icon: Beef, color: "text-blue-500" },
     { name: "Mixed Farming", href: "/dashboard/mixed", icon: Tractor, color: "text-orange-500" },
@@ -108,13 +109,8 @@ export default function SelectionPage() {
               </nav>
 
               <div className="absolute bottom-0 w-full p-8 border-t dark:border-slate-900">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">System Status</span>
-                  <div className="flex items-center gap-1.5">
-                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[9px] font-black text-emerald-500 uppercase">Online</span>
-                  </div>
-                </div>
+                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Farm modules</p>
+                <p className="mt-2 text-xs text-slate-500">Choose a module to open its records.</p>
               </div>
             </SheetContent>
           </Sheet>
@@ -170,9 +166,11 @@ export default function SelectionPage() {
             </div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Mixed Farming</h3>
             <p className="mt-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed min-h-[60px]">
-              {loading ? "Connecting modules..." : (
-                <>Full module integration tracking <span className="font-bold text-amber-600 dark:text-amber-400">{mixedStats} internal transfers</span> of fodder and organic fertilizer.</>
-              )}
+              {loading
+                ? "Loading transfer activity…"
+                : statsError
+                  ? "Transfer activity is temporarily unavailable. Open the dashboard to check again."
+                  : <>Full module integration tracking <span className="font-bold text-amber-600 dark:text-amber-400">{mixedStats ?? 0} internal transfers</span> of fodder and organic fertilizer.</>}
             </p>
             <Link href="/dashboard/mixed" className="mt-8 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white hover:text-amber-600 transition-colors">
               Enter Dashboard <ArrowRight className="h-4 w-4 group-hover:translate-x-2 transition-transform" />

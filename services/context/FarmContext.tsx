@@ -1,46 +1,92 @@
-"use client";
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
-import { fetchKenyaMarketData } from '@/services/market-api';
+"use client"
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const FarmContext = createContext<any>(null);
+import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { supabase } from "@/lib/supabase"
 
-export const FarmProvider = ({ children }: { children: React.ReactNode }) => {
-  const [farmData, setFarmData] = useState({
+export type LivestockRecord = {
+  id: string
+  tag_number: string
+  species: string
+  breed: string | null
+  status: string | null
+  weight: number | null
+  market_status: string | null
+}
+
+export type FieldRecord = {
+  id: string
+  name: string
+  current_crop: string | null
+  size_acres: number | null
+  status: string | null
+}
+
+type FarmContextValue = {
+  livestock: LivestockRecord[]
+  fields: FieldRecord[]
+  loading: boolean
+  error: string | null
+  refresh: () => Promise<void>
+}
+
+const FarmContext = createContext<FarmContextValue | null>(null)
+
+export function FarmProvider({ children }: { children: React.ReactNode }) {
+  const [farmData, setFarmData] = useState<Omit<FarmContextValue, "refresh">>({
     livestock: [],
-    crops: [],
-    market: null,
-    loading: true
-  });
+    fields: [],
+    loading: true,
+    error: null,
+  })
 
-  const syncFarm = async () => {
-    // 1. Fetch User Data (Livestock & Crops from Supabase)
-    const { data: animals } = await supabase.from('livestock').select('*');
-    const { data: plants } = await supabase.from('crops').select('*');
+  const syncFarm = useCallback(async () => {
+    setFarmData((current) => ({ ...current, loading: true, error: null }))
 
-    // 2. Fetch Market Data (Ksh Prices)
-    const marketPrices = await fetchKenyaMarketData();
+    try {
+      const [livestockResult, fieldsResult] = await Promise.all([
+        supabase
+          .from("livestock")
+          .select("id, tag_number, species, breed, status, weight, market_status")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("fields")
+          .select("id, name, current_crop, size_acres, status")
+          .order("name"),
+      ])
 
-    setFarmData({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      livestock: animals as any || [],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      crops: plants as any || [],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      market: marketPrices as any,
-      loading: false
-    });
-  };
+      if (livestockResult.error) throw livestockResult.error
+      if (fieldsResult.error) throw fieldsResult.error
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { syncFarm(); }, []);
+      setFarmData({
+        livestock: livestockResult.data || [],
+        fields: fieldsResult.data || [],
+        loading: false,
+        error: null,
+      })
+    } catch (loadError) {
+      setFarmData((current) => ({
+        ...current,
+        loading: false,
+        error: loadError instanceof Error ? loadError.message : "Could not load farm records.",
+      }))
+    }
+  }, [])
+
+  useEffect(() => {
+    void syncFarm()
+  }, [syncFarm])
 
   return (
     <FarmContext.Provider value={{ ...farmData, refresh: syncFarm }}>
       {children}
     </FarmContext.Provider>
-  );
-};
+  )
+}
 
-export const useFarm = () => useContext(FarmContext);
+export function useFarm() {
+  const context = useContext(FarmContext)
+  if (!context) {
+    throw new Error("useFarm must be used inside a FarmProvider")
+  }
+  return context
+}

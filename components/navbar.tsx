@@ -2,7 +2,7 @@
 
 import React from "react"
 import Link from "next/link"
-import { Cloud, Menu, X } from "lucide-react"
+import { Cloud } from "lucide-react"
 import { 
   DropdownMenu,
   DropdownMenuContent,
