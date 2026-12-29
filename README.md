@@ -22,7 +22,7 @@ The market price workspace reads Kenya market observations published by the Worl
 
 ## Security roadmap
 
-The staged security and scaling checklist is tracked in [docs/security-and-scale-roadmap.md](docs/security-and-scale-roadmap.md). Apply each SQL migration to the intended Supabase project and verify its policies before treating the corresponding database protections as active.
+The staged security and scaling checklist is tracked in [docs/security-and-scale-roadmap.md](docs/security-and-scale-roadmap.md). The deeper product and production review is in [docs/production-readiness-audit.md](docs/production-readiness-audit.md). Apply each SQL migration to the intended Supabase project and verify its policies before treating the corresponding database protections as active.
 
 GitHub Actions runs lint, type-checking, a dependency audit, and a production build for pushes and pull requests. The security workflow scans the full Git history for committed secrets, runs the local pre-commit checks and Semgrep, and repeats on a weekly schedule. Dependabot opens weekly update pull requests for npm packages and GitHub Actions. These workflows do not deploy the app.
 
