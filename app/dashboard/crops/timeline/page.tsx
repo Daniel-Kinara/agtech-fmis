@@ -187,7 +187,7 @@ export default function ActivityTimeline() {
 
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
-            <Button className="h-11 bg-emerald-600 shadow-sm hover:bg-emerald-700" disabled={fields.length === 0}>
+            <Button className="h-11 bg-primary text-primary-foreground shadow-sm hover:bg-primary/90" disabled={fields.length === 0}>
               <Plus className="mr-2 h-4 w-4" /> Log activity
             </Button>
           </SheetTrigger>
@@ -271,7 +271,7 @@ export default function ActivityTimeline() {
                 </div>
               )}
 
-              <Button type="submit" className="h-11 w-full bg-emerald-600 hover:bg-emerald-700" disabled={submitting}>
+              <Button type="submit" className="h-11 w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={submitting}>
                 {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ClipboardCheck className="mr-2 h-4 w-4" />}
                 {submitting ? "Saving activity…" : "Save activity"}
               </Button>

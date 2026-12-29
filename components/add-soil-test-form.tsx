@@ -49,8 +49,8 @@ export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRef
   }
 
   return (
-    <div className="relative p-4 border rounded-xl bg-slate-900/20 shadow-inner animate-in fade-in zoom-in duration-200">
-      <button onClick={() => setShowForm(false)} className="absolute right-2 top-2 text-slate-400 hover:text-slate-600">
+    <div className="relative rounded-xl border border-border bg-muted p-4 shadow-inner animate-in fade-in zoom-in duration-200">
+      <button onClick={() => setShowForm(false)} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground">
         <X className="h-4 w-4" />
       </button>
       
@@ -94,7 +94,7 @@ export function AddSoilTestForm({ fieldId, onRefresh }: { fieldId: string, onRef
           <Input name="date" type="date" className="h-8 text-xs" defaultValue={new Date().toISOString().split('T')[0]} />
         </div>
 
-        <Button type="submit" size="sm" className="w-full bg-emerald-600" disabled={loading}>
+        <Button type="submit" size="sm" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Soil Data"}
         </Button>
       </form>

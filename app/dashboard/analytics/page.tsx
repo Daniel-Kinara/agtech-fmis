@@ -149,7 +149,7 @@ export default function UnifiedFinancials() {
 
           <Card className="border-sky-200 bg-sky-50/70 shadow-sm dark:border-sky-900 dark:bg-sky-950/30">
             <CardContent className="flex gap-4 p-5 sm:p-6">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sky-700 shadow-sm dark:bg-slate-900 dark:text-sky-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-sky-700 shadow-sm dark:text-sky-300">
                 <Info className="h-5 w-5" />
               </div>
               <div className="space-y-1">
@@ -226,7 +226,7 @@ function MetricCard({
   }
 
   return (
-    <Card className="border-slate-200 shadow-sm dark:border-slate-800">
+    <Card className="border-border bg-card shadow-sm">
       <CardContent className="flex min-h-36 flex-col justify-between gap-5 p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-medium text-muted-foreground">{label}</p>

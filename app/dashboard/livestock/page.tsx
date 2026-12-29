@@ -47,12 +47,12 @@ export default function LivestockPage() {
   }
 
   return (
-    <div className="flex-col flex min-h-screen bg-slate-50/50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="flex min-h-screen flex-col bg-background transition-colors duration-300">
       <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Livestock Inventory</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Herd records and health monitoring.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Livestock Inventory</h2>
+            <p className="text-sm text-muted-foreground">Herd records and health monitoring.</p>
           </div>
           <div className="w-full sm:w-auto">
             <AddLivestockForm onRefresh={fetchLivestock} />
@@ -61,21 +61,21 @@ export default function LivestockPage() {
 
         <LivestockStats data={livestock} />
 
-        <Card className="shadow-sm border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl overflow-hidden">
-          <CardHeader className="bg-white dark:bg-slate-900 p-6">
-            <CardTitle className="text-slate-900 dark:text-slate-100">Herd Management</CardTitle>
-            <CardDescription className="dark:text-slate-400 text-xs">Animal records and health status for your herd.</CardDescription>
+        <Card className="overflow-hidden rounded-2xl border-border bg-card shadow-sm">
+          <CardHeader className="bg-card p-6">
+            <CardTitle className="text-card-foreground">Herd Management</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">Animal records and health status for your herd.</CardDescription>
           </CardHeader>
           <CardContent className="p-0 md:p-6 md:pt-0">
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50/50 dark:bg-slate-800/50">
+                <TableHeader className="bg-muted">
                   <TableRow>
-                    <TableHead className="dark:text-slate-300 font-bold uppercase text-[10px]">Tag</TableHead>
-                    <TableHead className="dark:text-slate-300 font-bold uppercase text-[10px]">Species</TableHead>
-                    <TableHead className="dark:text-slate-300 font-bold uppercase text-[10px]">Status</TableHead>
-                    <TableHead className="text-right dark:text-slate-300 font-bold uppercase text-[10px]">Weight</TableHead>
-                    <TableHead className="dark:text-slate-300 font-bold uppercase text-[10px] text-center">Marketplace</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase text-muted-foreground">Tag</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase text-muted-foreground">Species</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase text-muted-foreground">Status</TableHead>
+                    <TableHead className="text-right text-[10px] font-bold uppercase text-muted-foreground">Weight</TableHead>
+                    <TableHead className="text-center text-[10px] font-bold uppercase text-muted-foreground">Marketplace</TableHead>
                     <TableHead className="w-[60px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -103,11 +103,11 @@ export default function LivestockPage() {
                   ) : livestock.map((animal) => (
                     <TableRow 
                       key={animal.id} 
-                      className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 border-slate-100 dark:border-slate-800"
+                      className="cursor-pointer border-border hover:bg-muted"
                       onClick={() => setSelectedAnimal({ id: animal.id, tag: animal.tag_number })}
                     >
-                      <TableCell className="font-black text-slate-800 dark:text-slate-100">{animal.tag_number}</TableCell>
-                      <TableCell className="text-slate-600 dark:text-slate-400">{animal.species}</TableCell>
+                      <TableCell className="font-black text-foreground">{animal.tag_number}</TableCell>
+                      <TableCell className="text-muted-foreground">{animal.species}</TableCell>
                       <TableCell>
                         <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
                           animal.status === 'Healthy' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
@@ -115,7 +115,7 @@ export default function LivestockPage() {
                           {animal.status}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-slate-600 dark:text-slate-400">
+                      <TableCell className="text-right font-mono text-muted-foreground">
                         {animal.weight ? `${animal.weight}kg` : "-"}
                       </TableCell>
                       
@@ -137,10 +137,10 @@ export default function LivestockPage() {
 
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <button onClick={(e) => deleteField(e, animal.id, animal.tag_number)} className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 transition-colors">
+                          <button onClick={(e) => deleteField(e, animal.id, animal.tag_number)} className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                           </button>
-                          <ChevronRight className="h-4 w-4 text-slate-300 dark:text-slate-600" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         </div>
                       </TableCell>
                     </TableRow>

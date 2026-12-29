@@ -108,7 +108,7 @@ export default function MarketplacePage() {
       ) : (
         <section aria-label="Active marketplace listings" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {listings.map((item) => (
-            <Card key={item.id} className="flex flex-col border-slate-200 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800">
+            <Card key={item.id} className="flex flex-col border-border bg-card shadow-sm transition-shadow hover:shadow-md">
               <CardHeader className="gap-3 pb-3">
                 <div className="flex items-center justify-between gap-3">
                   <Badge variant="outline" className="capitalize">{item.asset_type}</Badge>

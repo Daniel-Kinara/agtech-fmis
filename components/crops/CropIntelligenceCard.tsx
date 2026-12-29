@@ -5,7 +5,7 @@ export const CropIntelligenceCard = ({ crop }: { crop: any }) => {
   const { progress, status, daysRemaining } = calculateHarvestReadiness(crop.planted_at, crop.duration);
 
   return (
-    <div className={`p-4 border rounded-lg ${progress > 90 ? 'border-emerald-500 bg-emerald-50/50' : ''}`}>
+    <div className={`rounded-lg border border-border bg-card p-4 ${progress > 90 ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30' : ''}`}>
       <div className="flex justify-between items-center">
         <span className="font-medium text-sm text-muted-foreground">{crop.name}</span>
         <span className="text-xs font-bold uppercase">{status}</span>

@@ -96,37 +96,37 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath: string 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && (
-        <div role="alert" className="flex gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800">
+        <div role="alert" className="flex gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
       {isSignup && (
         <div className="space-y-2">
-          <Label htmlFor="fullName" className="text-sm font-semibold text-[#33483a]">Full name</Label>
-          <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} placeholder="Your name" className="h-11 rounded-xl border-[#dce4da] bg-white focus-visible:ring-[#50855a]" />
+          <Label htmlFor="fullName" className="text-sm font-semibold text-[#33483a] dark:text-card-foreground">Full name</Label>
+          <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} placeholder="Your name" className="h-11 rounded-xl border-[#dce4da] bg-white text-[#183521] focus-visible:ring-[#50855a] dark:border-border dark:bg-background dark:text-foreground" />
         </div>
       )}
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-semibold text-[#33483a]">Email address</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" className="h-11 rounded-xl border-[#dce4da] bg-white focus-visible:ring-[#50855a]" />
+        <Label htmlFor="email" className="text-sm font-semibold text-[#33483a] dark:text-card-foreground">Email address</Label>
+        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" className="h-11 rounded-xl border-[#dce4da] bg-white text-[#183521] focus-visible:ring-[#50855a] dark:border-border dark:bg-background dark:text-foreground" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password" className="text-sm font-semibold text-[#33483a]">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={isSignup ? 8 : undefined} placeholder={isSignup ? "At least 8 characters" : "Enter your password"} className="h-11 rounded-xl border-[#dce4da] bg-white focus-visible:ring-[#50855a]" />
+        <Label htmlFor="password" className="text-sm font-semibold text-[#33483a] dark:text-card-foreground">Password</Label>
+        <Input id="password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} required minLength={isSignup ? 8 : undefined} placeholder={isSignup ? "At least 8 characters" : "Enter your password"} className="h-11 rounded-xl border-[#dce4da] bg-white text-[#183521] focus-visible:ring-[#50855a] dark:border-border dark:bg-background dark:text-foreground" />
       </div>
       {isSignup && (
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword" className="text-sm font-semibold text-[#33483a]">Confirm password</Label>
-          <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} placeholder="Enter your password again" className="h-11 rounded-xl border-[#dce4da] bg-white focus-visible:ring-[#50855a]" />
+          <Label htmlFor="confirmPassword" className="text-sm font-semibold text-[#33483a] dark:text-card-foreground">Confirm password</Label>
+          <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} placeholder="Enter your password again" className="h-11 rounded-xl border-[#dce4da] bg-white text-[#183521] focus-visible:ring-[#50855a] dark:border-border dark:bg-background dark:text-foreground" />
         </div>
       )}
       <Button type="submit" disabled={busy} className="mt-2 h-11 w-full rounded-xl bg-[#194d36] font-semibold text-white hover:bg-[#113c29]">
         {busy ? <><LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> {isSignup ? "Creating account…" : "Signing in…"}</> : isSignup ? "Create account" : "Log in"}
       </Button>
-      <p className="pt-1 text-center text-sm text-[#718072]">
+      <p className="pt-1 text-center text-sm text-[#718072] dark:text-muted-foreground">
         {isSignup ? "Already have an account?" : "New to SmartFarm?"}{" "}
-        <Link href={switchHref} className="font-semibold text-[#287046] underline-offset-4 hover:underline">{isSignup ? "Log in" : "Create an account"}</Link>
+        <Link href={switchHref} className="font-semibold text-[#287046] underline-offset-4 hover:underline dark:text-emerald-300">{isSignup ? "Log in" : "Create an account"}</Link>
       </p>
     </form>
   )

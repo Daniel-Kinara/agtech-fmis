@@ -57,10 +57,10 @@ export function ListAssetModal({ isOpen, onClose, asset, onSuccess }: ListAssetM
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) closeModal() }}>
-      <DialogContent className="sm:max-w-[425px] border-slate-200 dark:border-slate-800">
+      <DialogContent className="sm:max-w-[425px] border-border bg-card text-card-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-emerald-600" />
+            <Store className="h-5 w-5 text-primary" />
             Marketplace Listing
           </DialogTitle>
           <DialogDescription>
@@ -81,7 +81,7 @@ export function ListAssetModal({ isOpen, onClose, asset, onSuccess }: ListAssetM
                 setPrice(e.target.value)
                 setError(null)
               }}
-              className="col-span-3 font-mono font-bold text-emerald-600"
+              className="col-span-3 bg-background font-mono font-bold text-primary"
             />
           </div>
           {error && (
@@ -93,7 +93,7 @@ export function ListAssetModal({ isOpen, onClose, asset, onSuccess }: ListAssetM
           <Button 
             onClick={handleListing} 
             disabled={loading || !price}
-            className="bg-emerald-600 hover:bg-emerald-700"
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Confirm Listing

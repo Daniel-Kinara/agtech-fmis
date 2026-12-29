@@ -54,32 +54,32 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
 
       {/* Tactical Summary Cards */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="p-4 rounded-2xl bg-[#33363f] border border-white/5 shadow-xl">
-          <Label className="text-[9px] uppercase text-emerald-400 font-black tracking-widest flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <Label className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
             <FlaskConical className="h-3 w-3" /> Latest pH
           </Label>
-          <div className="text-2xl font-black text-white mt-1">
+          <div className="mt-1 text-2xl font-black text-card-foreground">
             {logs[0]?.ph_level?.toFixed(1) || "--"}
           </div>
         </div>
-        <div className="p-4 rounded-2xl bg-[#33363f] border border-white/5 shadow-xl">
-          <Label className="text-[9px] uppercase text-sky-400 font-black tracking-widest flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <Label className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-[#52775b] dark:text-[#9fcca5]">
             <Droplets className="h-3 w-3" /> Moisture
           </Label>
-          <div className="text-2xl font-black text-white mt-1">
+          <div className="mt-1 text-2xl font-black text-card-foreground">
             {logs[0]?.moisture_percentage || "0"}%
           </div>
         </div>
       </div>
 
       {/* Professional Data Grid */}
-      <div className="rounded-2xl border border-white/5 bg-slate-900/20 overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <Table>
-          <TableHeader className="bg-slate-900/40 border-b border-white/5">
+          <TableHeader className="border-b border-border bg-muted">
             <TableRow className="hover:bg-transparent border-none">
-              <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3">Analysis Date</TableHead>
-              <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3 text-center">pH</TableHead>
-              <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3 text-center">N | P | K</TableHead>
+              <TableHead className="py-3 text-[9px] font-black uppercase tracking-widest text-muted-foreground">Analysis Date</TableHead>
+              <TableHead className="py-3 text-center text-[9px] font-black uppercase tracking-widest text-muted-foreground">pH</TableHead>
+              <TableHead className="py-3 text-center text-[9px] font-black uppercase tracking-widest text-muted-foreground">N | P | K</TableHead>
               <TableHead className="w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -92,21 +92,21 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
               </TableRow>
             ) : logs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-[10px] uppercase font-black tracking-widest text-slate-600">
+                <TableCell colSpan={4} className="h-24 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                   No telemetry recorded
                 </TableCell>
               </TableRow>
             ) : (
               logs.map((log) => (
-                <TableRow key={log.id} className="group border-b border-white/[0.02] hover:bg-white/[0.02] transition-colors">
-                  <TableCell className="text-[11px] font-bold text-slate-300">
+                <TableRow key={log.id} className="group border-b border-border transition-colors hover:bg-muted">
+                  <TableCell className="text-[11px] font-bold text-muted-foreground">
                     {new Date(log.test_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </TableCell>
-                  <TableCell className="text-xs font-black text-white text-center">
+                  <TableCell className="text-center text-xs font-black text-foreground">
                     {log.ph_level}
                   </TableCell>
                   <TableCell className="text-center">
-                    <span className="text-[10px] font-mono font-black text-emerald-500 bg-emerald-500/5 px-2 py-0.5 rounded border border-emerald-500/10">
+                    <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
                       {log.nitrogen_level[0]} · {log.phosphorus_level[0]} · {log.potassium_level[0]}
                     </span>
                   </TableCell>
@@ -117,8 +117,8 @@ export function SoilHealthLog({ fieldId }: { fieldId: string }) {
                       className={cn(
                         "p-2 rounded-lg transition-all opacity-0 group-hover:opacity-100",
                         deletingId === log.id 
-                          ? "bg-slate-800 text-slate-500" 
-                          : "text-slate-600 hover:text-rose-500 hover:bg-rose-500/10"
+                          ? "bg-muted text-muted-foreground"
+                          : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       )}
                     >
                       {deletingId === log.id ? (

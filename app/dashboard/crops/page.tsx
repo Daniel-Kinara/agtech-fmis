@@ -49,21 +49,21 @@ export default function CropsPage() {
 
   if (loading && fields.length === 0) {
     return (
-      <div className="flex h-screen items-center justify-center bg-white dark:bg-slate-950">
+      <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
       </div>
     )
   }
 
   return (
-    <div className="flex-col flex min-h-screen bg-slate-50/50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="flex min-h-screen flex-col bg-background transition-colors duration-300">
       <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
         
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Crop Management</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Monitor field cycles and production.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Crop Management</h2>
+            <p className="text-sm text-muted-foreground">Monitor field cycles and production.</p>
           </div>
           <div className="w-full sm:w-auto">
             <AddFieldForm onRefresh={fetchData} />
@@ -72,26 +72,26 @@ export default function CropsPage() {
 
         {/* Stats Grid */}
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Total Land" value={`${totalAcres.toFixed(1)} Ac`} icon={<Layers className="text-slate-400" />} />
+          <StatCard title="Total Land" value={`${totalAcres.toFixed(1)} Ac`} icon={<Layers className="text-muted-foreground" />} />
           <StatCard title="Active Plots" value={activeFields} icon={<Sprout className="text-emerald-500" />} />
           <StatCard title="Harvest" value={`${totalHarvest.toLocaleString()} KG`} icon={<Wheat className="text-amber-500" />} />
           <StatCard title="Avg Size" value={`${(totalAcres / (fields.length || 1)).toFixed(1)} Ac`} icon={<TrendingUp className="text-blue-500" />} />
         </div>
 
         {/* Registry Card */}
-        <Card className="shadow-sm border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-200">Field Registry</CardTitle>
+        <Card className="overflow-hidden border-border bg-card shadow-sm">
+          <CardHeader className="border-b border-border">
+            <CardTitle className="text-lg font-bold text-card-foreground">Field Registry</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50/50 dark:bg-slate-800/50">
+                <TableHeader className="bg-muted">
                   <TableRow>
-                    <TableHead className="dark:text-slate-300">Field Name</TableHead>
-                    <TableHead className="dark:text-slate-300">Crop</TableHead>
-                    <TableHead className="dark:text-slate-300">Size</TableHead>
-                    <TableHead className="dark:text-slate-300">Status</TableHead>
+                    <TableHead className="text-muted-foreground">Field Name</TableHead>
+                    <TableHead className="text-muted-foreground">Crop</TableHead>
+                    <TableHead className="text-muted-foreground">Size</TableHead>
+                    <TableHead className="text-muted-foreground">Status</TableHead>
                     <TableHead className="w-[80px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -99,12 +99,12 @@ export default function CropsPage() {
                   {fields.map((field) => (
                     <TableRow 
                       key={field.id} 
-                      className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 border-slate-100 dark:border-slate-800"
+                      className="cursor-pointer border-border hover:bg-muted"
                       onClick={() => setSelectedField({ id: field.id, name: field.name })}
                     >
-                      <TableCell className="font-bold text-slate-700 dark:text-slate-300">
+                      <TableCell className="font-bold text-foreground">
                         <div className="flex items-center gap-2">
-                          <MapIcon className="h-4 w-4 text-slate-400" />
+                          <MapIcon className="h-4 w-4 text-muted-foreground" />
                           {field.name}
                         </div>
                       </TableCell>
@@ -113,16 +113,16 @@ export default function CropsPage() {
                           {field.current_crop || "Fallow"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-slate-600 dark:text-slate-400">{field.size_acres} Ac</TableCell>
+                      <TableCell className="text-muted-foreground">{field.size_acres} Ac</TableCell>
                       <TableCell>
                         <StatusBadge status={field.status} />
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <button onClick={(e) => deleteField(e, field.id, field.name)} className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 transition-colors">
+                          <button onClick={(e) => deleteField(e, field.id, field.name)} className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                           </button>
-                          <ChevronRight className="h-4 w-4 text-slate-300 dark:text-slate-600" />
+                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         </div>
                       </TableCell>
                     </TableRow>
@@ -141,13 +141,13 @@ export default function CropsPage() {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function StatCard({ title, value, icon }: any) {
   return (
-    <Card className="shadow-sm border-none bg-white dark:bg-slate-900">
+    <Card className="border-border bg-card shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">{title}</CardTitle>
+        <CardTitle className="text-xs font-bold uppercase text-muted-foreground">{title}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold text-slate-900 dark:text-white">{value}</div>
+        <div className="text-2xl font-bold text-card-foreground">{value}</div>
       </CardContent>
     </Card>
   )
@@ -158,7 +158,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <div className="flex items-center gap-2">
       <div className={`h-2 w-2 rounded-full ${isActive ? "bg-emerald-500 animate-pulse" : "bg-slate-300 dark:bg-slate-600"}`} />
-      <span className="text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300">{status}</span>
+      <span className="text-[10px] font-bold uppercase text-foreground">{status}</span>
     </div>
   )
 }

@@ -47,7 +47,7 @@ export function AddFieldForm({ onRefresh }: { onRefresh: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-emerald-600 hover:bg-emerald-700 shadow-sm">
+        <Button className="bg-primary text-primary-foreground shadow-sm hover:bg-primary/90">
           <Plus className="mr-2 h-4 w-4" /> Add New Field
         </Button>
       </DialogTrigger>
@@ -95,11 +95,11 @@ export function AddFieldForm({ onRefresh }: { onRefresh: () => void }) {
               name="current_crop" 
               placeholder="e.g. Maize (Leave blank if empty)" 
             />
-            <p className="text-[10px] text-slate-500 italic">
+            <p className="text-[10px] italic text-muted-foreground">
               If you enter a crop, the field status will automatically set to &quot;Active&quot;.
             </p>
           </div>
-          <Button type="submit" className="w-full bg-emerald-600" disabled={loading}>
+          <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Register Plot"}
           </Button>
         </form>

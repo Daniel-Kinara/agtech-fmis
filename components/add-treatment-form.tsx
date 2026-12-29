@@ -54,10 +54,10 @@ export function AddTreatmentForm({ animalId, onRefresh }: AddTreatmentFormProps)
   }
 
   return (
-    <div className="relative p-4 border rounded-xl bg-slate-900/20 border-slate-200 shadow-sm animate-in fade-in zoom-in duration-200">
+    <div className="relative rounded-xl border border-border bg-muted p-4 shadow-sm animate-in fade-in zoom-in duration-200">
       <button 
         onClick={() => setShowForm(false)}
-        className="absolute right-2 top-2 text-slate-400 hover:text-slate-600"
+        className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
       >
         <X className="h-4 w-4" />
       </button>
@@ -65,23 +65,23 @@ export function AddTreatmentForm({ animalId, onRefresh }: AddTreatmentFormProps)
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Medicine
             </Label>
             <Input 
               name="medicine" 
-              className="h-9 text-sm bg-white" 
+              className="h-9 bg-background text-sm text-foreground"
               placeholder="e.g. Ivermectin" 
               required 
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Dosage
             </Label>
             <Input 
               name="dosage" 
-              className="h-9 text-sm bg-white" 
+              className="h-9 bg-background text-sm text-foreground"
               placeholder="e.g. 5ml" 
               required 
             />
@@ -89,24 +89,24 @@ export function AddTreatmentForm({ animalId, onRefresh }: AddTreatmentFormProps)
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Reason / Notes
           </Label>
           <Input 
             name="reason" 
-            className="h-9 text-sm bg-white" 
+            className="h-9 bg-background text-sm text-foreground"
             placeholder="e.g. Routine deworming" 
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Date of Treatment
           </Label>
           <Input 
             name="date" 
             type="date" 
-            className="h-9 text-sm bg-white" 
+            className="h-9 bg-background text-sm text-foreground dark:[color-scheme:dark]"
             defaultValue={new Date().toISOString().split('T')[0]} 
           />
         </div>
@@ -114,7 +114,7 @@ export function AddTreatmentForm({ animalId, onRefresh }: AddTreatmentFormProps)
         <div className="pt-2">
           <Button 
             type="submit" 
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" 
+            className="w-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
             disabled={loading}
           >
             {loading ? (

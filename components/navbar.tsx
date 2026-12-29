@@ -13,16 +13,16 @@ import { Button } from "@/components/ui/button"
 
 export function Navbar() {
   return (
-    <nav className="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300">
+    <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
         
         {/* Logo Section */}
         <Link href="/" className="flex items-center gap-2 group">
           <div className="bg-amber-500 p-1.5 rounded-lg shadow-lg group-hover:rotate-3 transition-transform">
-            <Cloud className="h-5 w-5 text-white" />
+            <Cloud className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-black tracking-tighter text-xl text-slate-900 dark:text-white">
-            SMART<span className="text-amber-500">FARM</span>
+          <span className="text-xl font-black tracking-tighter text-foreground">
+            SMART<span className="text-primary">FARM</span>
           </span>
         </Link>
 
@@ -40,30 +40,30 @@ export function Navbar() {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-10 w-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group"
+                className="group h-10 w-10 rounded-xl transition-colors hover:bg-accent"
               >
                 {/* Custom Hamburger Lines for perfect theme visibility */}
                 <div className="space-y-1.5">
-                  <div className="h-0.5 w-6 bg-slate-900 dark:bg-slate-100 rounded-full transition-colors group-hover:w-4"></div>
-                  <div className="h-0.5 w-6 bg-slate-900 dark:bg-slate-100 rounded-full transition-colors"></div>
-                  <div className="h-0.5 w-6 bg-slate-900 dark:bg-slate-100 rounded-full transition-colors group-hover:w-5"></div>
+                  <div className="h-0.5 w-6 rounded-full bg-foreground transition-colors group-hover:w-4"></div>
+                  <div className="h-0.5 w-6 rounded-full bg-foreground transition-colors"></div>
+                  <div className="h-0.5 w-6 rounded-full bg-foreground transition-colors group-hover:w-5"></div>
                 </div>
               </Button>
             </DropdownMenuTrigger>
             
-            <DropdownMenuContent align="end" className="w-56 mt-2 rounded-2xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
-              <DropdownMenuItem asChild className="rounded-xl focus:bg-amber-50 dark:focus:bg-amber-900/20 focus:text-amber-600 dark:focus:text-amber-400">
+            <DropdownMenuContent align="end" className="mt-2 w-56 rounded-2xl border-border bg-popover text-popover-foreground shadow-2xl">
+              <DropdownMenuItem asChild className="rounded-xl focus:bg-accent focus:text-accent-foreground">
                 <Link href="/dashboard/crops" className="w-full font-bold text-xs uppercase tracking-widest py-3">Crop Dashboard</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="rounded-xl focus:bg-amber-50 dark:focus:bg-amber-900/20 focus:text-amber-600 dark:focus:text-amber-400">
+              <DropdownMenuItem asChild className="rounded-xl focus:bg-accent focus:text-accent-foreground">
                 <Link href="/dashboard/livestock" className="w-full font-bold text-xs uppercase tracking-widest py-3">Livestock Dashboard</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="rounded-xl focus:bg-amber-50 dark:focus:bg-amber-900/20 focus:text-amber-600 dark:focus:text-amber-400">
+              <DropdownMenuItem asChild className="rounded-xl focus:bg-accent focus:text-accent-foreground">
                 <Link href="/dashboard/mixed" className="w-full font-bold text-xs uppercase tracking-widest py-3">Mixed Farming</Link>
               </DropdownMenuItem>
-              <div className="h-px bg-slate-100 dark:bg-slate-800 my-1 mx-2" />
+              <div className="mx-2 my-1 h-px bg-border" />
               <DropdownMenuItem asChild className="rounded-xl">
-                <Link href="/" className="w-full font-bold text-[10px] uppercase tracking-[0.2em] text-slate-400 py-2">Switch Module</Link>
+                <Link href="/" className="w-full py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Switch Module</Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -78,7 +78,7 @@ function NavLink({ href, children }: { href: string; children: React.ReactNode }
   return (
     <Link 
       href={href} 
-      className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-500 transition-colors"
+      className="text-xs font-black uppercase tracking-widest text-muted-foreground transition-colors hover:text-primary"
     >
       {children}
     </Link>

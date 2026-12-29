@@ -95,18 +95,18 @@ export function TreatmentHistory({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="sm:max-w-md w-full bg-[#0a0b10] border-l border-white/5 p-0 text-white flex flex-col overflow-hidden">
+      <SheetContent className="flex w-full flex-col overflow-hidden border-border bg-card p-0 text-card-foreground sm:max-w-md">
         
         {/* Fixed Header */}
-        <div className="shrink-0 p-8 bg-slate-900/40 backdrop-blur-xl border-b border-white/5 z-10">
-          <div className="flex items-center gap-2 text-emerald-400 mb-3">
+        <div className="z-10 shrink-0 border-b border-border bg-muted p-8 backdrop-blur-xl">
+          <div className="mb-3 flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
             <Syringe className="h-4 w-4 fill-emerald-400/20" />
             <span className="text-[10px] font-black uppercase tracking-[0.2em]">Bio-Medical Telemetry</span>
           </div>
-          <SheetTitle className="text-3xl font-black tracking-tighter text-white">
+          <SheetTitle className="text-3xl font-black tracking-tighter text-foreground">
             Tag {animalTag}
           </SheetTitle>
-          <SheetDescription className="text-[10px] text-slate-500 uppercase font-black tracking-widest mt-2 flex items-center gap-2">
+          <SheetDescription className="mt-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
             <ShieldCheck className="h-3 w-3 text-emerald-500" />
             Health Intervention Archive
           </SheetDescription>
@@ -118,38 +118,38 @@ export function TreatmentHistory({
             
             <section className="space-y-4">
               <div className="flex items-center gap-3">
-                <h4 className="text-[9px] font-black uppercase tracking-widest text-slate-500">Record Intervention</h4>
-                <div className="h-px flex-1 bg-white/5" />
+                <h4 className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Record treatment</h4>
+                <div className="h-px flex-1 bg-border" />
               </div>
-              <div className="bg-[#16181d] rounded-2xl p-4 border border-white/5 shadow-inner">
+              <div className="rounded-2xl border border-border bg-muted p-4 shadow-inner">
                 <AddTreatmentForm animalId={animalId} onRefresh={fetchTreatments} />
               </div>
             </section>
 
             <section className="space-y-4 pb-12">
               <div className="flex items-center justify-between">
-                <h4 className="text-[9px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                <h4 className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-muted-foreground">
                   <History className="h-3 w-3" /> Protocol Logs
                 </h4>
-                <span className="text-[9px] bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-emerald-400 font-black">
+                <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-black text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
                   {treatments.length} UNITS
                 </span>
               </div>
 
               {error && (
-                <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center gap-2 text-rose-400 text-[10px] font-bold uppercase tracking-tight">
+                <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[10px] font-bold uppercase tracking-tight text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {error}
                 </div>
               )}
 
-              <div className="rounded-2xl border border-white/5 bg-[#16181d]/50 overflow-hidden shadow-2xl">
+              <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
                 <Table>
-                  <TableHeader className="bg-slate-900/60 border-b border-white/5">
+                  <TableHeader className="border-b border-border bg-muted">
                     <TableRow className="hover:bg-transparent border-none">
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3 pl-4">Date</TableHead>
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3">Details</TableHead>
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-slate-500 py-3 text-right">Dose</TableHead>
+                      <TableHead className="py-3 pl-4 text-[9px] font-black uppercase tracking-widest text-muted-foreground">Date</TableHead>
+                      <TableHead className="py-3 text-[9px] font-black uppercase tracking-widest text-muted-foreground">Details</TableHead>
+                      <TableHead className="py-3 text-right text-[9px] font-black uppercase tracking-widest text-muted-foreground">Dose</TableHead>
                       <TableHead className="w-[50px]"></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -162,25 +162,25 @@ export function TreatmentHistory({
                       </TableRow>
                     ) : treatments.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={4} className="py-20 text-center text-[10px] font-black uppercase tracking-widest text-slate-600">
+                        <TableCell colSpan={4} className="py-20 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                           Empty Log
                         </TableCell>
                       </TableRow>
                     ) : (
                       treatments.map((t) => (
-                        <TableRow key={t.id} className="group border-b border-white/[0.02] hover:bg-white/[0.02] transition-colors">
-                          <TableCell className="text-[10px] font-bold text-slate-500 py-4 pl-4">
+                        <TableRow key={t.id} className="group border-b border-border transition-colors hover:bg-muted">
+                          <TableCell className="py-4 pl-4 text-[10px] font-bold text-muted-foreground">
                             {new Date(t.treatment_date).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric'
                             })}
                           </TableCell>
                           <TableCell className="py-4">
-                            <div className="text-[11px] font-black text-slate-200 uppercase tracking-tight line-clamp-1">{t.medicine_name}</div>
-                            <div className="text-[9px] text-slate-500 font-bold uppercase line-clamp-1 mt-0.5">{t.reason}</div>
+                            <div className="line-clamp-1 text-[11px] font-black uppercase tracking-tight text-foreground">{t.medicine_name}</div>
+                            <div className="mt-0.5 line-clamp-1 text-[9px] font-bold uppercase text-muted-foreground">{t.reason}</div>
                           </TableCell>
                           <TableCell className="text-right py-4">
-                            <span className="text-[10px] font-mono font-black text-emerald-400">
+                            <span className="text-[10px] font-mono font-black text-emerald-700 dark:text-emerald-300">
                               {t.dosage}
                             </span>
                           </TableCell>
@@ -191,8 +191,8 @@ export function TreatmentHistory({
                               className={cn(
                                 "p-2 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50",
                                 deletingId === t.id 
-                                  ? "text-slate-400" 
-                                  : "text-slate-600 hover:text-rose-500 hover:bg-rose-500/10"
+                                  ? "text-muted-foreground"
+                                  : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                               )}
                             >
                               {deletingId === t.id ? (

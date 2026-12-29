@@ -74,7 +74,7 @@ export default function MarketPricesPage() {
 
       <Card className="border-amber-200 bg-amber-50/70 shadow-sm dark:border-amber-900 dark:bg-amber-950/30">
         <CardContent className="flex gap-4 p-5 sm:p-6">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 shadow-sm dark:bg-slate-900 dark:text-amber-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-amber-700 shadow-sm dark:text-amber-300">
             <Info className="h-5 w-5" />
           </div>
           <div className="space-y-1">
@@ -123,7 +123,7 @@ export default function MarketPricesPage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {inventory.map((item) => (
-              <Card key={item.id} className="border-slate-200 shadow-sm dark:border-slate-800">
+              <Card key={item.id} className="border-border bg-card shadow-sm">
                 <CardContent className="flex items-start justify-between gap-4 p-5">
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{item.crop_name || "Unnamed crop"}</p>
@@ -136,7 +136,7 @@ export default function MarketPricesPage() {
                     </p>
                     <p className="mt-0.5 text-xl font-bold">{formatQuantity(item.quantity)} {item.unit}</p>
                   </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
                     <Package className="h-5 w-5" />
                   </div>
                 </CardContent>

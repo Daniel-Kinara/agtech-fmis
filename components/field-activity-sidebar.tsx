@@ -97,36 +97,36 @@ export function FieldActivitySidebar({
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'Planting': return <Sprout className="h-4 w-4 text-emerald-400" />
-      case 'Fertilizer': return <Droplets className="h-4 w-4 text-sky-400" />
-      case 'Harvest': return <TrendingUp className="h-4 w-4 text-amber-400" />
-      default: return <Tractor className="h-4 w-4 text-slate-400" />
+      case 'Planting': return <Sprout className="h-4 w-4 text-emerald-700 dark:text-emerald-300" />
+      case 'Fertilizer': return <Droplets className="h-4 w-4 text-sky-700 dark:text-sky-300" />
+      case 'Harvest': return <TrendingUp className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+      default: return <Tractor className="h-4 w-4 text-muted-foreground" />
     }
   }
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="sm:max-w-md w-full bg-[#0a0b10] border-l border-white/5 p-0 text-white flex flex-col">
+      <SheetContent className="flex w-full flex-col border-border bg-card p-0 text-card-foreground sm:max-w-md">
         
         {/* 1. FIXED HEADER: Stays visible regardless of scroll */}
-        <div className="p-6 bg-slate-900/20 backdrop-blur-md border-b border-white/5 z-10">
+        <div className="z-10 border-b border-border bg-muted p-6 backdrop-blur-md">
           <div className="flex items-center justify-between mb-4">
-            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 uppercase text-[9px] font-black tracking-widest px-2.5 py-0.5">
+            <Badge className="border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
               {fieldData?.status || "Active"}
             </Badge>
             <button 
               onClick={onClose} 
-              className="h-8 w-8 flex items-center justify-center bg-slate-800/50 hover:bg-slate-700 rounded-full transition-all text-slate-400 border border-white/5"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all hover:bg-accent hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
           
           <div className="space-y-1">
-            <SheetTitle className="text-3xl font-black tracking-tighter text-white">
+            <SheetTitle className="text-3xl font-black tracking-tighter text-foreground">
               {fieldName}
             </SheetTitle>
-            <div className="text-[9px] text-slate-500 uppercase font-black tracking-[0.25em] flex items-center gap-2">
+            <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.25em] text-muted-foreground">
               <Layers className="h-3 w-3 text-amber-500/80" /> 
               Live Context Analysis
             </div>
@@ -135,15 +135,15 @@ export function FieldActivitySidebar({
 
         {/* 2. NAVIGATION TABS: Also fixed for easy switching */}
         <Tabs defaultValue="activities" className="flex-1 flex flex-col min-h-0">
-          <div className="px-6 py-4 bg-[#0a0b10]">
-            <TabsList className="grid w-full grid-cols-3 bg-slate-900/80 border border-white/5 p-1 rounded-xl h-11">
-              <TabsTrigger value="activities" className="data-[state=active]:bg-slate-800 data-[state=active]:text-white text-[9px] font-black uppercase tracking-widest gap-2 rounded-lg">
+          <div className="bg-background px-6 py-4">
+            <TabsList className="grid h-11 w-full grid-cols-3 rounded-xl border border-border bg-muted p-1">
+              <TabsTrigger value="activities" className="gap-2 rounded-lg text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:text-foreground">
                 <History className="h-3.5 w-3.5" /> Timeline
               </TabsTrigger>
-              <TabsTrigger value="soil" className="data-[state=active]:bg-slate-800 data-[state=active]:text-white text-[9px] font-black uppercase tracking-widest gap-2 rounded-lg">
+              <TabsTrigger value="soil" className="gap-2 rounded-lg text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:text-foreground">
                 <Beaker className="h-3.5 w-3.5" /> Soil
               </TabsTrigger>
-              <TabsTrigger value="harvest" className="data-[state=active]:bg-slate-800 data-[state=active]:text-white text-[9px] font-black uppercase tracking-widest gap-2 rounded-lg">
+              <TabsTrigger value="harvest" className="gap-2 rounded-lg text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:text-foreground">
                 <Wheat className="h-3.5 w-3.5" /> Harvest
               </TabsTrigger>
             </TabsList>
@@ -164,8 +164,8 @@ export function FieldActivitySidebar({
                 {/* Visual History Log */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between px-1">
-                    <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500">Activity Protocol History</h4>
-                    <div className="h-px flex-1 bg-white/5 ml-4" />
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">Activity history</h4>
+                    <div className="ml-4 h-px flex-1 bg-border" />
                   </div>
 
                   {loading ? (
@@ -176,14 +176,14 @@ export function FieldActivitySidebar({
                   ) : (
                     <div className="space-y-2.5">
                       {activities.length > 0 ? activities.map((item) => (
-                        <div key={item.id} className="group relative flex items-center justify-between gap-4 p-3.5 rounded-xl border border-white/[0.03] bg-slate-900/30 hover:bg-slate-800/40 hover:border-white/10 transition-all duration-200">
+                        <div key={item.id} className="group relative flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3.5 transition-all duration-200 hover:border-ring/40 hover:bg-muted">
                           <div className="flex items-center gap-3.5">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 border border-white/5 group-hover:scale-105 transition-transform shadow-inner">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary shadow-inner transition-transform group-hover:scale-105">
                               {getIcon(item.activity_type)}
                             </div>
                             <div>
-                              <p className="text-[11px] font-black uppercase tracking-wider text-slate-200">{item.activity_type}</p>
-                              <p className="text-[9px] text-slate-500 font-bold uppercase tracking-tight mt-0.5">
+                              <p className="text-[11px] font-black uppercase tracking-wider text-foreground">{item.activity_type}</p>
+                              <p className="mt-0.5 text-[9px] font-bold uppercase tracking-tight text-muted-foreground">
                                 {new Date(item.activity_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                               </p>
                             </div>
@@ -197,7 +197,7 @@ export function FieldActivitySidebar({
                             )}
                             <button 
                               onClick={() => deleteActivity(item.id)} 
-                              className="p-2 text-slate-700 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                              className="rounded-lg p-2 text-muted-foreground opacity-0 transition-all hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
                               title="Purge Record"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -205,8 +205,8 @@ export function FieldActivitySidebar({
                           </div>
                         </div>
                       )) : (
-                        <div className="text-center py-12 bg-slate-900/20 rounded-2xl border border-dashed border-white/5">
-                          <p className="text-[10px] uppercase font-black tracking-widest text-slate-600">No telemetry recorded</p>
+                        <div className="rounded-2xl border border-dashed border-border bg-muted py-12 text-center">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">No activity recorded</p>
                         </div>
                       )}
                     </div>
