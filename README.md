@@ -20,10 +20,29 @@ The browser and server use cookie-backed Supabase clients. Next.js `proxy.ts` re
 
 The market price workspace reads Kenya market observations published by the World Food Programme through the [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-kenya). The server route discovers the current CSV resource from HDX and caches it for one hour, so no additional API key or environment variable is needed. The workspace shows the latest reported row for each market, commodity, unit, and price type from the last 24 months. WFP observations are generally monthly and can lag current offers, so check each row's date before relying on it.
 
+## Security roadmap
+
+The staged security and scaling checklist is tracked in [docs/security-and-scale-roadmap.md](docs/security-and-scale-roadmap.md). Apply each SQL migration to the intended Supabase project and verify its policies before treating the corresponding database protections as active.
+
+GitHub Actions runs lint, type-checking, a dependency audit, and a production build for pushes and pull requests. The security workflow scans the full Git history for committed secrets, runs the local pre-commit checks and Semgrep, and repeats on a weekly schedule. Dependabot opens weekly update pull requests for npm packages and GitHub Actions. These workflows do not deploy the app.
+
+## Local security checks
+
+Install Python 3.9 or newer, Go, and `pre-commit`. The Gitleaks pre-commit hook uses Go to install its pinned scanner on first run. Then install the Git hook and check the current tracked files:
+
+```sh
+python -m pip install --user pre-commit
+python -m pre_commit install
+python -m pre_commit run --all-files
+```
+
+After setup, Gitleaks and Semgrep run on files in each commit. The first run needs network access to install the pinned hooks and download Semgrep's public rules. No Semgrep account or token is required.
+
 ## Project commands
 
 - `npm run dev` starts the development server.
 - `npm run build` creates a production build.
 - `npm run start` runs the production build.
 - `npm run lint` checks the source with ESLint.
+- `npm run audit` checks installed dependencies against the npm advisory database. Run it in CI or another environment with registry access.
 - `npx tsc --noEmit` checks TypeScript types.

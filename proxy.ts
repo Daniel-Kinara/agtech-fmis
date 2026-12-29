@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { safeNextPath } from "@/lib/auth-redirect"
 
 export async function proxy(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -14,6 +15,10 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request })
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookieOptions: {
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll()
@@ -63,10 +68,7 @@ export async function proxy(request: NextRequest) {
 
 function safeDashboardUrl(value: string | null, origin: string) {
   if (value && value.startsWith("/dashboard") && !value.startsWith("//") && !value.includes("\\")) {
-    const destination = new URL(value, origin)
-    if (destination.origin === origin && destination.pathname.startsWith("/dashboard")) {
-      return destination
-    }
+    return new URL(safeNextPath(value), origin)
   }
   return new URL("/dashboard", origin)
 }
