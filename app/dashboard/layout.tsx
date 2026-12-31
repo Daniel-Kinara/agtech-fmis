@@ -13,14 +13,14 @@ export default function DashboardLayout({
 }) {
   return (
     <FarmProvider>
-      <div className="relative flex min-h-screen bg-background text-foreground transition-colors duration-300">
+      <div className="relative flex min-h-screen w-full min-w-0 overflow-x-clip bg-background text-foreground transition-colors duration-300">
         <aside className="fixed inset-y-0 z-[80] hidden min-h-0 border-r border-sidebar-border bg-sidebar md:flex md:w-72 md:flex-col">
           <Suspense fallback={<div className="h-full w-full bg-sidebar" aria-hidden="true" />}>
             <Sidebar />
           </Suspense>
         </aside>
 
-        <main className="flex-1 md:pl-72">
+        <main className="min-w-0 max-w-full flex-1 md:pl-72">
           <header className="sticky top-0 z-50 flex items-center border-b border-border bg-background/95 p-4 backdrop-blur-md md:hidden">
             <MobileNav />
 
@@ -32,7 +32,7 @@ export default function DashboardLayout({
 
           </header>
 
-          <div className="mx-auto min-h-[calc(100vh-64px)] max-w-7xl p-4 md:p-8">
+          <div className="mx-auto min-h-[calc(100vh-64px)] w-full max-w-7xl min-w-0 px-3 py-4 sm:px-4 md:p-8">
             {children}
           </div>
         </main>

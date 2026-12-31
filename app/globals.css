@@ -198,3 +198,13 @@
     @apply font-sans;
   }
 }
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+  img, video, canvas { max-width: 100%; }
+}
+
+@media (max-width: 639px) {
+  main, section, article, [class~="grid"] > *, [class~="flex"] > * { min-width: 0; }
+  h1, h2, h3, p, label, a, button { overflow-wrap: anywhere; }
+}
