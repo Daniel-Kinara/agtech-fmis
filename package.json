@@ -10,7 +10,7 @@
     "audit": "npm audit --audit-level=moderate"
   },
   "dependencies": {
-    "@prisma/client": "^7.8.0",
+    "@prisma/client": "^7.10.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-table": "^8.21.3",
