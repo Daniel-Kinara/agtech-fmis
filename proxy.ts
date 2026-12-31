@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { safeNextPath } from "@/lib/auth-redirect"
+import { SESSION_COOKIE_MAX_AGE_SECONDS } from "@/lib/auth-session"
 
 export async function proxy(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -18,6 +19,7 @@ export async function proxy(request: NextRequest) {
     cookieOptions: {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
+      maxAge: SESSION_COOKIE_MAX_AGE_SECONDS,
     },
     cookies: {
       getAll() {

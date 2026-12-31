@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { SESSION_COOKIE_MAX_AGE_SECONDS } from "@/lib/auth-session"
 
 export async function createSupabaseServerClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -17,6 +18,7 @@ export async function createSupabaseServerClient() {
     cookieOptions: {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
+      maxAge: SESSION_COOKIE_MAX_AGE_SECONDS,
     },
     cookies: {
       getAll() {

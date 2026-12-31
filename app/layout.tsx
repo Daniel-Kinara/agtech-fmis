@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PageTransition } from "@/components/page-transition";
+import { SessionIdleLogout } from "@/components/session-idle-logout";
 
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
           storageKey="smartfarm-system-theme"
           disableTransitionOnChange
         >
+          <SessionIdleLogout />
           <PageTransition>{children}</PageTransition>
         </ThemeProvider>
       </body>
